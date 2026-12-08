@@ -1,0 +1,27 @@
+{
+  "name": "@chordnori/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HTTP 클라이언트·DTO",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@chordnori/content-schema": "workspace:*"
+  }
+}

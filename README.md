@@ -4,13 +4,30 @@
 
 ## 상태
 
-개발 준비 단계입니다. 모노레포와 앱 코드는 아직 추가되지 않았습니다.
+0단계(모노레포 뼈대·호환성 확인). 기능 구현은 아직 없습니다.
+
+## 구조
+
+```
+apps/
+  web/      Learn 웹 (React + Vite PWA)
+  studio/   콘텐츠 편집 (React + Vite)
+  mobile/   Learn 앱 (Expo / React Native)
+  api/      서버 (NestJS + Prisma + PostgreSQL)
+packages/
+  content-schema  music-engine  quiz-engine  review-engine  content-engine
+  visual-engine   audio-engine  design-tokens  api-client
+contents/  infra/  docs/  tests/
+```
 
 ## 개발 환경
 
-- Node.js 26.14.0 (`.nvmrc`)
-- pnpm 12.26.0
+- Node.js 26.14.0 (`.nvmrc`), pnpm 12.26.0
 
 ```bash
 nvm use
+pnpm install
+pnpm check      # lint · typecheck · test · build
 ```
+
+호환성 확인 결과: [docs/qa/0단계-호환성.md](docs/qa/0단계-호환성.md)

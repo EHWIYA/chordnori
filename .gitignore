@@ -1,0 +1,26 @@
+node_modules/
+dist/
+dev-dist/
+.turbo/
+coverage/
+*.log
+.DS_Store
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*credentials*
+*token*.json
+
+# expo (continuous native generation)
+.expo/
+apps/mobile/android/
+apps/mobile/ios/
+
+# prisma generated client
+apps/api/src/generated/
+
+# e2e reports
+playwright-report/
+test-results/

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Chordnori",
+    "slug": "chordnori",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "kr.iwhya.chordnori"
+    },
+    "android": {
+      "package": "kr.iwhya.chordnori"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "react-native-audio-api",
+        {
+          "iosBackgroundMode": false,
+          "androidForegroundService": false,
+          "androidPermissions": []
+        }
+      ]
+    ]
+  }
+}

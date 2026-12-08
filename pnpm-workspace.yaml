@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  argon2: true
+  prisma: true
+permissions:
+  expo-sqlite:
+    skills: false
+
+overrides:
+  # react-native 0.88.1(Expo SDK 58 지정)과 같은 버전으로 맞춘다
+  '@react-native/metro-config': 0.88.1

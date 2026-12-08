@@ -1,0 +1,10 @@
+// 0단계: 도메인 테이블은 아직 없음. 상세개발명세 6장 기준으로 1단계 이후 추가.
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
