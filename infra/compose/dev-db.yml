@@ -1,0 +1,23 @@
+# 로컬 개발·확인 전용 DB (운영 DB는 Neon). 배포 런타임은 이 파일에 의존하지 않는다.
+# 실행: pnpm db:up / 중지: pnpm db:down (데이터는 볼륨에 남음)
+name: chordnori-dev
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: chordnori
+      POSTGRES_PASSWORD: chordnori-local
+      POSTGRES_DB: chordnori
+    ports:
+      - '127.0.0.1:55432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U chordnori -d chordnori']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

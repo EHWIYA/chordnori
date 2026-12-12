@@ -6,6 +6,13 @@
   "engines": {
     "node": "^26.14.0"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.14.0",
+      "onFail": "download"
+    }
+  },
   "scripts": {
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
@@ -13,7 +20,10 @@
     "test": "turbo run test",
     "check": "turbo run lint typecheck test build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:up": "docker compose -f infra/compose/dev-db.yml up -d --wait",
+    "db:down": "docker compose -f infra/compose/dev-db.yml down",
+    "verify": "pnpm format:check && pnpm check"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Asia/Seoul",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "7 days",
+  "rangeStrategy": "pin",
+  "prConcurrentLimit": 3,
+  "packageRules": [
+    {
+      "description": "변경이 작은 업데이트는 한 PR로 묶어 주 1회, CI 통과 시 자동 병합 (Vercel 배포 횟수 절약)",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "non-major",
+      "automerge": true
+    },
+    {
+      "description": "Node.js는 .nvmrc·engines·devEngines·@types/node를 함께 올린다",
+      "matchDepNames": ["node", "@types/node"],
+      "groupName": "Node.js"
+    },
+    {
+      "description": "Node.js 메이저(LTS 라인 변경)는 사람이 결정한다",
+      "matchDepNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Node.js는 LTS 라인 안에서도 자동 병합하지 않고 PR로 확인한다",
+      "matchDepNames": ["node", "@types/node"],
+      "automerge": false
+    },
+    {
+      "description": "Expo SDK가 정하는 모바일 의존성은 npx expo install --check로만 올린다",
+      "matchFileNames": ["apps/mobile/package.json"],
+      "matchPackageNames": [
+        "expo",
+        "expo-*",
+        "react-native",
+        "react-native-*",
+        "react",
+        "@types/react"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Expo SDK에 맞춘 override",
+      "matchFileNames": ["pnpm-workspace.yaml"],
+      "matchPackageNames": ["@react-native/*"],
+      "enabled": false
+    }
+  ]
+}

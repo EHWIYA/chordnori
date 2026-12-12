@@ -31,3 +31,8 @@ pnpm check      # lint · typecheck · test · build
 ```
 
 호환성 확인 결과: [docs/qa/0단계-호환성.md](docs/qa/0단계-호환성.md)
+
+## 배포
+
+GitHub Actions(검사) + Vercel(web·studio·api) + Neon(PostgreSQL 18).
+자세한 결정: [docs/adr/0001-클라우드-배포-구성.md](docs/adr/0001-클라우드-배포-구성.md)

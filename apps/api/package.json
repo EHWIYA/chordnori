@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "generate": "prisma generate",
-    "build": "prisma generate && nest build",
+    "build": "nest build",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "dev": "nest start --watch",
-    "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
     "test": "vitest run"
   },
