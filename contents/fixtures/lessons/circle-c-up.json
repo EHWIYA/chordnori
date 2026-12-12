@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "circle-c-up",
+  "title": "5도권 상행: C에서 출발",
+  "chapter": 2,
+  "root": 0,
+  "type": "Major",
+  "visual": "circle",
+  "dir": 1,
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C에서 완전5도 상행하면 어느 조성으로 이동할까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "완전5도 상행은 +7반음 이동입니다.",
+      "notes": [
+        60,
+        67
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C → G → D 순서로 5도권을 따라가 보세요.",
+      "notes": [
+        60,
+        67,
+        62
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 근음의 움직임을 들어보세요.",
+      "notes": [
+        60,
+        67,
+        62
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C → G → D. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        67,
+        62
+      ]
+    }
+  ],
+  "quiz": {
+    "prompt": "C에서 완전5도 상행하면?",
+    "options": [
+      "D",
+      "F",
+      "D♭",
+      "G"
+    ],
+    "answer": 3,
+    "explanation": "+7반음 이동하므로 G입니다."
+  },
+  "version": 1,
+  "status": "published"
+}
