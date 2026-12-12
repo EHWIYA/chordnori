@@ -3,3 +3,6 @@ pnpm-lock.yaml
 **/dev-dist
 **/.expo
 apps/api/src/generated
+# 엔진이 만든 fixture: 바이트 단위로 비교하므로 형식을 바꾸지 않는다
+contents/fixtures/lessons
+contents/fixtures/invalid

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "a-minor",
+  "title": "A 마이너 코드",
+  "chapter": 1,
+  "root": 9,
+  "type": "Minor",
+  "visual": "piano",
+  "dir": 1,
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "A Minor 코드의 구성음은 무엇일까요?",
+      "notes": [
+        69
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음 A에 0 · 3 · 7반음 공식을 적용합니다.",
+      "notes": [
+        69,
+        72
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "A · C · E를 건반에서 확인하세요.",
+      "notes": [
+        69,
+        72,
+        76
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 음을 함께 울려 코드의 소리를 들어보세요.",
+      "notes": [
+        69,
+        72,
+        76
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: A Minor = A · C · E. 이제 퀴즈로 확인해요.",
+      "notes": [
+        69,
+        72,
+        76
+      ]
+    }
+  ],
+  "quiz": {
+    "prompt": "A Minor의 구성음은?",
+    "options": [
+      "A · C · E♭",
+      "A · C · E · G",
+      "A · C · E",
+      "A · C · E♭ · G"
+    ],
+    "answer": 2,
+    "explanation": "반음 공식 0, 3, 7에 따라 A · C · E입니다."
+  },
+  "version": 1,
+  "status": "published"
+}

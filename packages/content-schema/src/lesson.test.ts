@@ -65,6 +65,24 @@ describe('lessonSchema (schemaVersion 1, 프로토타입 cnValidate와 같은 �
     expect(parsed).not.toHaveProperty('extra');
   });
 
+  it('검증 결과의 키 순서는 프로토타입 cnValidate 출력과 같다', () => {
+    expect(Object.keys(lessonSchema.parse(sample()))).toEqual([
+      'schemaVersion',
+      'id',
+      'title',
+      'chapter',
+      'root',
+      'type',
+      'visual',
+      'dir',
+      'duration',
+      'steps',
+      'quiz',
+      'version',
+      'status',
+    ]);
+  });
+
   const cases: [string, Mutator][] = [
     ['schemaVersion 2', (l) => (l.schemaVersion = 2 as 1)],
     ['배포 전(draft) 상태', (l) => (l.status = 'draft' as 'published')],
