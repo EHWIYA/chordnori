@@ -20,5 +20,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@chordnori/music-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@chordnori/content-schema": "workspace:*"
   }
 }
