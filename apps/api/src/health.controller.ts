@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { chordNoteNames } from '@chordnori/music-engine';
-import { PrismaService } from './prisma.service';
+import { PrismaService } from './prisma.service.js';
 
 @Controller('health')
 export class HealthController {
