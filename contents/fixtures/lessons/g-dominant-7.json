@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "g-dominant-7",
+  "title": "G 도미넌트 7 코드",
+  "chapter": 4,
+  "root": 7,
+  "type": "7",
+  "visual": "piano",
+  "dir": 1,
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "G 7 코드의 구성음은 무엇일까요?",
+      "notes": [
+        67
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음 G에 0 · 4 · 7 · 10반음 공식을 적용합니다.",
+      "notes": [
+        67,
+        71
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "G · B · D · F를 건반에서 확인하세요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "네 음을 함께 울려 코드의 소리를 들어보세요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: G 7 = G · B · D · F. 이제 퀴즈로 확인해요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    }
+  ],
+  "quiz": {
+    "prompt": "G 7의 구성음은?",
+    "options": [
+      "G · B♭ · D♭ · F",
+      "G · B · D · F",
+      "G · B · D♯",
+      "G · B♭ · D"
+    ],
+    "answer": 1,
+    "explanation": "반음 공식 0, 4, 7, 10에 따라 G · B · D · F입니다."
+  },
+  "version": 1,
+  "status": "published"
+}

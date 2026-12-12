@@ -70,6 +70,8 @@ const lessonFields = {
         }
       });
     }),
+};
+const versionFields = {
   version: int(1, 2_147_483_647),
   status: z.literal('published'),
 };
@@ -79,7 +81,7 @@ const lessonFields = {
  * 구조 규칙은 프로토타입 cnValidate와 같다. notes가 화성학 공식과 일치하는지는
  * music-engine을 쓰는 content-engine의 validate가 확인한다.
  */
-export const lessonSchema = z.object({ ...lessonFields, quiz: quizSchema });
+export const lessonSchema = z.object({ ...lessonFields, quiz: quizSchema, ...versionFields });
 export type Lesson = z.infer<typeof lessonSchema>;
 
 /** 공개 DTO: 정답·해설을 빼고, 섞여 들어오면 거부한다. */
@@ -87,7 +89,11 @@ export const publicQuizSchema = z.strictObject({
   prompt: text(300),
   options: z.array(text(160)).length(4),
 });
-export const publicLessonSchema = z.object({ ...lessonFields, quiz: publicQuizSchema });
+export const publicLessonSchema = z.object({
+  ...lessonFields,
+  quiz: publicQuizSchema,
+  ...versionFields,
+});
 export type PublicLesson = z.infer<typeof publicLessonSchema>;
 
 export function toPublicLesson(lesson: Lesson): PublicLesson {

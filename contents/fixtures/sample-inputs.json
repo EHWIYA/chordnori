@@ -1,0 +1,47 @@
+[
+  {
+    "id": "c-major",
+    "title": "C 메이저 코드",
+    "chapter": 1,
+    "root": 0,
+    "type": "Major",
+    "visual": "piano",
+    "dir": 1
+  },
+  {
+    "id": "a-minor",
+    "title": "A 마이너 코드",
+    "chapter": 1,
+    "root": 9,
+    "type": "Minor",
+    "visual": "piano",
+    "dir": 1
+  },
+  {
+    "id": "circle-c-up",
+    "title": "5도권 상행: C에서 출발",
+    "chapter": 2,
+    "root": 0,
+    "type": "Major",
+    "visual": "circle",
+    "dir": 1
+  },
+  {
+    "id": "circle-c-down",
+    "title": "5도권 하행: C에서 출발",
+    "chapter": 2,
+    "root": 0,
+    "type": "Major",
+    "visual": "circle",
+    "dir": -1
+  },
+  {
+    "id": "g-dominant-7",
+    "title": "G 도미넌트 7 코드",
+    "chapter": 4,
+    "root": 7,
+    "type": "7",
+    "visual": "piano",
+    "dir": 1
+  }
+]
