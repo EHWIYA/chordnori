@@ -452,7 +452,15 @@ importers:
         specifier: 6.19.1
         version: 6.19.1
 
-  packages/quiz-engine: {}
+  packages/quiz-engine:
+    dependencies:
+      '@chordnori/music-engine':
+        specifier: workspace:*
+        version: link:../music-engine
+    devDependencies:
+      '@chordnori/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
 
   packages/review-engine: {}
 
