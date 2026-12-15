@@ -12,8 +12,12 @@ import {
 } from '@chordnori/music-engine';
 import type { ChordQuality, CircleDirection, PitchClass } from '@chordnori/music-engine';
 
-/** 문제 생성·채점 규칙 버전. 규칙이 바뀌면 올리고, 채점 결과와 함께 저장한다. */
-export const QUIZ_RULE_VERSION = 1;
+/**
+ * 문제 생성·채점 규칙 버전. 규칙이 바뀌면 올리고, 채점 결과와 함께 저장한다.
+ * - v1: 구성음 보기를 8종에서 무작위로 고름 (음 개수로 오답 제거 가능)
+ * - v2: 구성음 보기는 정답과 음 개수가 같은 코드만 (3화음 4종 / 4화음 4종)
+ */
+export const QUIZ_RULE_VERSION = 2;
 
 export type Concept =
   | { kind: 'chord-tones'; root: PitchClass; quality: ChordQuality }
@@ -125,8 +129,9 @@ export function generate(concept: Concept, seed: number): GeneratedQuestion {
     case 'chord-tones': {
       assertQuality(concept.quality);
       const spelled = (q: ChordQuality) => spellChord(rootName, q).join(JOIN);
+      const size = CHORD_FORMULAS[concept.quality].length;
       const others = (Object.keys(CHORD_FORMULAS) as ChordQuality[]).filter(
-        (q) => q !== concept.quality,
+        (q) => q !== concept.quality && CHORD_FORMULAS[q].length === size,
       );
       const formula = CHORD_FORMULAS[concept.quality].join(', ');
       return build(

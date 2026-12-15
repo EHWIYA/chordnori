@@ -68,12 +68,12 @@
   "quiz": {
     "prompt": "G 7의 구성음은?",
     "options": [
+      "G · B · D · F♯",
+      "G · B♭ · D · F",
       "G · B♭ · D♭ · F",
-      "G · B · D · F",
-      "G · B · D♯",
-      "G · B♭ · D"
+      "G · B · D · F"
     ],
-    "answer": 1,
+    "answer": 3,
     "explanation": "반음 공식 0, 4, 7, 10에 따라 G · B · D · F입니다."
   },
   "version": 1,
