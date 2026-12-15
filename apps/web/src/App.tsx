@@ -1,19 +1,82 @@
-import { chordNoteNames } from '@chordnori/music-engine';
+import { NavIcon } from './components/Icons.js';
+import { QuizDialog } from './components/QuizDialog.js';
+import { Home } from './pages/Home.js';
+import { Me } from './pages/Me.js';
+import { Practice } from './pages/Practice.js';
+import { Review } from './pages/Review.js';
+import { Shorts } from './pages/Shorts.js';
+import { go, useRoute, useUi } from './state.js';
+import type { Page } from './state.js';
 
-async function playC() {
-  const Tone = await import('tone');
-  await Tone.start();
-  new Tone.PolySynth().toDestination().triggerAttackRelease(['C4', 'E4', 'G4'], '8n');
-}
+const NAV: [Page, string][] = [
+  ['home', '홈'],
+  ['shorts', '숏츠'],
+  ['practice', '실습'],
+  ['review', '복습'],
+  ['me', '마이페이지'],
+];
 
 export function App() {
+  const { page, param } = useRoute();
+  const toast = useUi((s) => s.toast);
+  const title = NAV.find(([p]) => p === page)![1];
+
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-2xl font-bold">Chordnori Learn</h1>
-      <p className="mt-2">C 코드 구성음: {chordNoteNames('C').join(' ')}</p>
-      <button className="mt-4 rounded border px-3 py-1" onClick={() => void playC()}>
-        소리 테스트
-      </button>
-    </main>
+    <div className="layout">
+      <a className="skip" href="#main">
+        본문으로 건너뛰기
+      </a>
+      <aside className="side">
+        <div className="brand">
+          <span className="mark" aria-hidden="true">
+            ♫
+          </span>
+          chordnori<em>.</em>
+        </div>
+        <div className="eyebrow sidelabel">Learn / 학습 공간</div>
+        <nav aria-label="주 메뉴">
+          {NAV.map(([p, label]) => (
+            <button
+              key={p}
+              type="button"
+              className={`navbtn${page === p ? ' active' : ''}`}
+              aria-current={page === p ? 'page' : undefined}
+              onClick={() => go(p)}
+            >
+              <NavIcon page={p} />
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebottom">
+          <b>하루 한 코드, 한 걸음.</b>
+          <br />
+          나만의 음악 학습 공간
+        </div>
+      </aside>
+      <main className="main" id="main" tabIndex={-1}>
+        <header className="top">
+          <span className="desktopcrumb">
+            Chordnori Learn / <b>{title}</b>
+          </span>
+          <span className="mobilebrand">
+            <span className="mark" aria-hidden="true">
+              ♫
+            </span>
+            chordnori.
+          </span>
+          <span className="tag">● 게스트 학습</span>
+        </header>
+        {page === 'home' && <Home />}
+        {page === 'shorts' && <Shorts id={param} />}
+        {page === 'practice' && <Practice />}
+        {page === 'review' && <Review />}
+        {page === 'me' && <Me />}
+      </main>
+      <QuizDialog />
+      <div className="toast" role="status" aria-live="polite" hidden={!toast}>
+        {toast}
+      </div>
+    </div>
   );
 }
