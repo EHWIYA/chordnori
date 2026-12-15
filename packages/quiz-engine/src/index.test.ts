@@ -89,6 +89,20 @@ describe('generate(concept, seed)', () => {
     }
   });
 
+  it('규칙 v2: 구성음 문제의 보기는 모두 정답과 음 개수가 같다', () => {
+    expect(QUIZ_RULE_VERSION).toBe(2);
+    for (const c of chordToneConcepts) {
+      for (const seed of seeds) {
+        const q = generate(c, seed);
+        const size = CHORD_FORMULAS[(c as { quality: ChordQuality }).quality].length;
+        expect(
+          q.options.map((o) => o.split(' · ').length),
+          JSON.stringify(c),
+        ).toEqual([size, size, size, size]);
+      }
+    }
+  });
+
   it('3화음 전위 문제의 오답 하나는 코드 밖의 음이다', () => {
     const c: Concept = { kind: 'inversion-bass', root: 1, quality: 'Major', inversion: 1 };
     const chordPcs = new Set(chord(1, 'Major').midi.map((m) => m % 12));
