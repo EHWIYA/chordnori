@@ -12,8 +12,14 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@chordnori/audio-engine": "workspace:*",
+    "@chordnori/content-engine": "workspace:*",
     "@chordnori/content-schema": "workspace:*",
+    "@chordnori/design-tokens": "workspace:*",
     "@chordnori/music-engine": "workspace:*",
+    "@chordnori/quiz-engine": "workspace:*",
+    "@chordnori/review-engine": "workspace:*",
+    "@chordnori/visual-engine": "workspace:*",
     "@tanstack/react-query": "5.108.6",
     "dexie": "4.4.7",
     "motion": "15.0.1",
