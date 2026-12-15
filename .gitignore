@@ -25,3 +25,5 @@ apps/api/src/generated/
 # e2e reports
 playwright-report/
 test-results/
+blob-report/
+*.tmp.mjs
