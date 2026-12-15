@@ -4,10 +4,11 @@
 
 ## 상태
 
-2단계(콘텐츠 엔진·샘플 강의) 진행 중. 화면 기능은 아직 없습니다.
+3단계(웹 Learn·게스트 저장소) 진행 중. 로그인 없이 숏츠·실습·퀴즈·복습을 브라우저에서 쓸 수 있습니다.
 
 - 1단계 결과: [docs/qa/1단계-엔진.md](docs/qa/1단계-엔진.md)
 - 2단계 결과: [docs/qa/2단계-콘텐츠엔진.md](docs/qa/2단계-콘텐츠엔진.md)
+- 3단계 결과: [docs/qa/3단계-웹Learn.md](docs/qa/3단계-웹Learn.md)
 
 ## 구조
 
@@ -31,6 +32,7 @@ contents/  infra/  docs/  tests/
 nvm use
 pnpm install
 pnpm check      # lint · typecheck · test · build
+pnpm e2e        # 웹 Learn e2e (pnpm check로 빌드한 뒤, 처음 한 번 pnpm exec playwright install chromium-headless-shell)
 ```
 
 호환성 확인 결과: [docs/qa/0단계-호환성.md](docs/qa/0단계-호환성.md)
