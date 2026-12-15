@@ -14,6 +14,8 @@ import { describe, expect, it } from 'vitest';
 import { InvalidAnswerError, QUIZ_RULE_VERSION, generate, grade, toLessonQuiz } from './index.js';
 import type { Concept, GradableQuestion } from './index.js';
 
+/** 전수 검사는 부하가 큰 CI·NAS에서 기본 5초를 넘을 수 있다 (단독 실행 1초 미만). */
+const EXHAUSTIVE_TIMEOUT = 30_000;
 const roots = Array.from({ length: 12 }, (_, pc) => pc);
 const seeds = Array.from({ length: 10 }, (_, i) => i * 7919 + 1);
 const fifthName = (pc: number) => FIFTH_NAMES.find((n) => pitchClassOf(n) === pc)!;
@@ -61,33 +63,41 @@ describe('generate(concept, seed)', () => {
     }
   });
 
-  it('모든 개념 × seed 10개: 보기 4개가 서로 다르고 정답이 정확히 하나 있다', () => {
-    for (const c of allConcepts) {
-      for (const seed of seeds) {
-        const q = generate(c, seed);
-        const label = `${JSON.stringify(c)} seed=${seed}`;
-        expect(q.options, label).toHaveLength(4);
-        expect(new Set(q.options).size, label).toBe(4);
-        expect(q.answerSpec, label).toEqual({ type: 'choice', answer: expect.any(Number) });
-        const answer = (q.answerSpec as { answer: number }).answer;
-        expect(q.options[answer], label).toBe(expectedCorrect(c));
-        expect(
-          q.options.filter((o) => o === expectedCorrect(c)),
-          label,
-        ).toHaveLength(1);
-        expect(q.ruleVersion).toBe(QUIZ_RULE_VERSION);
+  it(
+    '모든 개념 × seed 10개: 보기 4개가 서로 다르고 정답이 정확히 하나 있다',
+    { timeout: EXHAUSTIVE_TIMEOUT },
+    () => {
+      for (const c of allConcepts) {
+        for (const seed of seeds) {
+          const q = generate(c, seed);
+          const label = `${JSON.stringify(c)} seed=${seed}`;
+          expect(q.options, label).toHaveLength(4);
+          expect(new Set(q.options).size, label).toBe(4);
+          expect(q.answerSpec, label).toEqual({ type: 'choice', answer: expect.any(Number) });
+          const answer = (q.answerSpec as { answer: number }).answer;
+          expect(q.options[answer], label).toBe(expectedCorrect(c));
+          expect(
+            q.options.filter((o) => o === expectedCorrect(c)),
+            label,
+          ).toHaveLength(1);
+          expect(q.ruleVersion).toBe(QUIZ_RULE_VERSION);
+        }
       }
-    }
-  });
+    },
+  );
 
-  it('음이름 보기는 이명동음으로 정답과 같은 소리가 나는 오답을 넣지 않는다', () => {
-    for (const c of [...circleConcepts, ...inversionConcepts]) {
-      for (const seed of seeds) {
-        const pcs = generate(c, seed).options.map(pitchClassOf);
-        expect(new Set(pcs).size, JSON.stringify(c)).toBe(4);
+  it(
+    '음이름 보기는 이명동음으로 정답과 같은 소리가 나는 오답을 넣지 않는다',
+    { timeout: EXHAUSTIVE_TIMEOUT },
+    () => {
+      for (const c of [...circleConcepts, ...inversionConcepts]) {
+        for (const seed of seeds) {
+          const pcs = generate(c, seed).options.map(pitchClassOf);
+          expect(new Set(pcs).size, JSON.stringify(c)).toBe(4);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('규칙 v2: 구성음 문제의 보기는 모두 정답과 음 개수가 같다', () => {
     expect(QUIZ_RULE_VERSION).toBe(2);

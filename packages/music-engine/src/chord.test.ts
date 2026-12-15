@@ -15,6 +15,8 @@ const TONAL_SYMBOL: Record<ChordQuality, string> = {
   'm7♭5': 'm7b5',
 };
 
+/** 전수 검사는 부하가 큰 CI·NAS에서 기본 5초를 넘을 수 있다 (단독 실행 1초 미만). */
+const EXHAUSTIVE_TIMEOUT = 30_000;
 const toAscii = (name: string) => name.replaceAll('♯', '#').replaceAll('♭', 'b');
 const mod12 = (n: number) => ((n % 12) + 12) % 12;
 const roots = Array.from({ length: 12 }, (_, pc) => pc);
@@ -57,7 +59,7 @@ describe('chord(root, quality, inversion)', () => {
     expect(combos).toHaveLength(336);
   });
 
-  it('모든 조합에서 구성음 집합·최저음·오름차순이 맞다', () => {
+  it('모든 조합에서 구성음 집합·최저음·오름차순이 맞다', { timeout: EXHAUSTIVE_TIMEOUT }, () => {
     for (const { root, quality, inversion } of combos) {
       const label = `${ROOT_NAMES[root]} ${quality} inv${inversion}`;
       const v = chord(root, quality, inversion);
@@ -101,7 +103,7 @@ describe('chord(root, quality, inversion)', () => {
 });
 
 describe('spellChord(rootSpelling, quality)', () => {
-  it('12근음 × 8종 철자가 Tonal과 일치한다 (독립 검증)', () => {
+  it('12근음 × 8종 철자가 Tonal과 일치한다 (독립 검증)', { timeout: EXHAUSTIVE_TIMEOUT }, () => {
     for (const name of ROOT_NAMES) {
       for (const q of CHORD_QUALITIES) {
         const expected = Chord.getChord(TONAL_SYMBOL[q], toAscii(name)).notes;
