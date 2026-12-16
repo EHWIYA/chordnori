@@ -15,6 +15,16 @@ export const MAX_PAYLOAD_BYTES = 128 * 1024;
 
 export const CHORD_TYPES = ['Major', 'Minor', 'dim', 'aug', 'Maj7', 'm7', '7', 'm7♭5'] as const;
 
+/** 6챕터 이름 (강의 chapter 0~5의 순서, 프로토타입 Learn v0.4 커리큘럼). */
+export const CHAPTER_TITLES = [
+  '음악 기초',
+  '기본 코드',
+  '5도권',
+  '코드 전위',
+  '7th 코드',
+  '코드 진행',
+] as const;
+
 /** 공백만이 아닌 1~max자 문자열 (프로토타입 cnText). */
 const text = (max: number) =>
   z
@@ -83,6 +93,14 @@ const versionFields = {
  */
 export const lessonSchema = z.object({ ...lessonFields, quiz: quizSchema, ...versionFields });
 export type Lesson = z.infer<typeof lessonSchema>;
+
+/** 검수·배포 전 초안 (Studio 저장본). 배포본과 같은 모양이고 버전이 없다. */
+export const draftSchema = z.object({
+  ...lessonFields,
+  quiz: quizSchema,
+  status: z.literal('draft'),
+});
+export type LessonDraft = z.infer<typeof draftSchema>;
 
 /** 공개 DTO: 정답·해설을 빼고, 섞여 들어오면 거부한다. */
 export const publicQuizSchema = z.strictObject({

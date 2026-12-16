@@ -9,7 +9,12 @@ import {
   spellChord,
 } from '@chordnori/music-engine';
 import type { ChordQuality, PitchClass } from '@chordnori/music-engine';
-import { generate as generateQuestion, toLessonQuiz } from '@chordnori/quiz-engine';
+import {
+  QUIZ_RULE_VERSION,
+  generate as generateQuestion,
+  toLessonQuiz,
+} from '@chordnori/quiz-engine';
+import type { AnswerSpec } from '@chordnori/quiz-engine';
 
 /** Studio 입력 (S01): 제목·챕터·근음·유형·시각화·방향. */
 export type DraftInput = Pick<
@@ -158,6 +163,33 @@ export function publish(draft: Draft, version: number): Lesson {
     throw new Error(result.errors.map((e) => `${e.path}: ${e.message}`).join('; '));
   }
   return result.lesson;
+}
+
+/** 서버에 저장해 채점하는 문제 하나 (questions 테이블 한 행). */
+export interface PublishedQuestion {
+  sortOrder: number;
+  type: 'choice';
+  prompt: string;
+  options: string[];
+  answerSpec: AnswerSpec;
+  explanation: string;
+  ruleVersion: number;
+}
+
+/** 배포본에서 채점용 문제를 뽑는다. schemaVersion 1은 강의 퀴즈 하나다. */
+export function questionsOf(lesson: Lesson): PublishedQuestion[] {
+  const q = lesson.quiz;
+  return [
+    {
+      sortOrder: 0,
+      type: 'choice',
+      prompt: q.prompt,
+      options: [...q.options],
+      answerSpec: { type: 'choice', answer: q.answer },
+      explanation: q.explanation,
+      ruleVersion: QUIZ_RULE_VERSION,
+    },
+  ];
 }
 
 /** 재생 시간(ms)의 장면. 0~45초로 자르고, 끝에서는 마지막 장면을 유지한다. */

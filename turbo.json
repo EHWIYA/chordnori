@@ -13,7 +13,8 @@
     },
     "lint": {},
     "test": {
-      "dependsOn": ["^build", "generate"]
+      "dependsOn": ["^build", "generate"],
+      "env": ["TEST_DATABASE_URL", "REQUIRE_DB_TESTS"]
     }
   }
 }
