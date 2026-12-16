@@ -569,6 +569,27 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       if (review[0]) expect(review[0].wrongCount).toBe(1);
     });
 
+    it('같은 사용자가 서로 다른 시도를 동시에 보내도 모두 처리한다 (직렬화 충돌을 500으로 내지 않음)', async () => {
+      const u = await signup();
+      const qs = await questionsOf('c-major');
+      const results = await Promise.all(
+        Array.from({ length: 16 }, (_, i) =>
+          call('POST', '/api/v1/attempts', {
+            token: u.token,
+            body: {
+              clientAttemptId: randomUUID(),
+              questionId: qs[0]!.id,
+              answer: { type: 'choice', index: i % 4 },
+            },
+          }),
+        ),
+      );
+      expect(results.map((r) => r.status)).toEqual(Array(16).fill(200));
+      expect(await prisma.attempt.count({ where: { userId: u.id } })).toBe(16);
+      const review = await prisma.reviewItem.findFirstOrThrow({ where: { userId: u.id } });
+      expect(review.wrongCount).toBe(12);
+    });
+
     it('다른 사용자의 기록은 보이지 않는다', async () => {
       const a = await signup();
       const b = await signup();
@@ -827,6 +848,32 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       await expect(
         prisma.question.update({ where: { id: q.id }, data: { prompt: 'x' } }),
       ).rejects.toThrow();
+    });
+
+    it('복구 점검: 정상 DB는 문제 0건, 배포본이 바뀌면 checksum 불일치를 잡는다', async () => {
+      const { verifyRestore } = await import('./ops/verify-restore.js');
+      const ok = await verifyRestore(prisma);
+      expect(ok.problems).toEqual([]);
+      expect(ok.counts.lesson_versions).toBe(ok.versions);
+      expect(ok.counts.questions).toBeGreaterThanOrEqual(150);
+      expect(Object.keys(ok.counts)).toHaveLength(13);
+
+      // 트리거를 잠시 끈 트랜잭션 안에서 배포본을 바꾸고, 점검 뒤 되돌린다
+      const v = await prisma.lessonVersion.findFirstOrThrow({
+        where: { lesson: { slug: 'c-major' } },
+      });
+      const report = await prisma
+        .$transaction(async (tx: any) => {
+          await tx.$executeRawUnsafe(
+            'ALTER TABLE lesson_versions DISABLE TRIGGER lesson_versions_immutable',
+          );
+          await tx.$executeRaw`UPDATE lesson_versions SET checksum = ${'0'.repeat(64)} WHERE id = ${v.id}::uuid`;
+          const r = await verifyRestore(tx);
+          throw Object.assign(new Error('rollback'), { report: r });
+        })
+        .catch((e: { report?: unknown }) => e.report as { problems: string[] });
+      expect(report.problems).toEqual([`checksum 불일치: lesson_versions ${v.id}`]);
+      expect((await verifyRestore(prisma)).problems).toEqual([]);
     });
 
     it('시드를 다시 돌려도 내용이 같으면 새 버전을 만들지 않는다', async () => {
