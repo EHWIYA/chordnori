@@ -6,6 +6,7 @@ import {
   draftV2Schema,
   lessonV2Schema,
   parseLessonV2Json,
+  readDraft,
   readLesson,
   toPublicLessonV2,
   topicSchema,
@@ -168,5 +169,14 @@ describe('v1 → v2 변환 (명세 4장 adapter)', () => {
     expect(readLesson(v1).topic.kind).toBe('circle');
     expect(readLesson(sample())).toEqual(sample());
     expect(() => readLesson({ ...v1, root: 12 })).toThrow();
+  });
+});
+
+describe('readDraft', () => {
+  it('v1 초안을 v2 초안으로, v2 초안은 그대로 읽는다', () => {
+    const { version: _v, status: _s, ...rest } = sample();
+    const v2 = { ...rest, status: 'draft' as const };
+    expect(readDraft(v2)).toEqual(v2);
+    expect(() => readDraft({ ...v2, status: 'published' })).toThrow();
   });
 });

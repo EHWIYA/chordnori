@@ -19,6 +19,7 @@
     "@chordnori/design-tokens": "workspace:*",
     "@chordnori/guest-model": "workspace:*",
     "@chordnori/music-engine": "workspace:*",
+    "@chordnori/quiz-engine": "workspace:*",
     "@chordnori/review-engine": "workspace:*",
     "@chordnori/visual-engine": "workspace:*",
     "@tanstack/react-query": "5.108.6",

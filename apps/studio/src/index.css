@@ -246,6 +246,38 @@ input[readonly] {
   display: grid;
   gap: 8px;
 }
+.question {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 10px;
+}
+.question legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.pcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pc {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.pc.on {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
 .options legend {
   font-size: 14px;
   font-weight: 700;

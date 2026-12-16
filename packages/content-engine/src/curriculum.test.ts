@@ -4,6 +4,7 @@ import { lessonV2Schema, parseLessonV2Json, toPublicLessonV2 } from '@chordnori/
 import type { LessonV2, Question, Topic } from '@chordnori/content-schema';
 import {
   CHORD_FORMULAS,
+  ROOT_NAMES,
   SCALE_FORMULAS,
   chord,
   diatonicChord,
@@ -20,6 +21,7 @@ import {
   expectedNotesV2,
   generateV2,
   playbackOf,
+  practiceOf,
   publishV2,
   questionsOfV2,
   j,
@@ -53,7 +55,46 @@ function rightAnswer(q: Question) {
   }
 }
 
+/** 검수용 문항표 (docs/qa/6단계-문항표.md). 배포본에서 만들고 테스트가 같은지 본다. */
+function questionTable(ls: readonly LessonV2[]): string {
+  const cell = (t: string) => t.replace(/\|/gu, '\\|');
+  const pcName = (pc: number) => ROOT_NAMES[pc]!;
+  const answerText = (q: Question) =>
+    q.type === 'choice'
+      ? q.options[q.answer]!
+      : q.type === 'ox'
+        ? q.answer
+          ? 'O'
+          : 'X'
+        : q.type === 'bass'
+          ? pcName(q.answer)
+          : q.answer.map(pcName).join(' ');
+  const TYPE = { choice: '객관식', ox: 'OX', 'pitch-set': '구성음', bass: '최저음' } as const;
+  const out = [
+    '# 6단계 출시 문항표 (자동 생성)',
+    '',
+    '`contents/published`에서 만든다. 고치면 `UPDATE_FIXTURES=1 pnpm --filter @chordnori/content-engine test`로 다시 만든다.',
+    `강의 ${ls.length}개 · 문항 ${ls.reduce((n, l) => n + l.questions.length, 0)}개.`,
+  ];
+  for (const l of ls) {
+    out.push('', `## ${l.chapter + 1}장 · ${l.title} (\`${l.id}\`)`, '');
+    out.push('| # | 유형 | 문제 | 정답 | 해설 |', '| --- | --- | --- | --- | --- |');
+    for (const q of l.questions) {
+      out.push(
+        `| ${q.id} | ${TYPE[q.type]} | ${cell(q.prompt)} | ${cell(answerText(q))} | ${cell(q.explanation)} |`,
+      );
+    }
+  }
+  return `${out.join('\n')}\n`;
+}
+const tablePath = fileURLToPath(new URL('../../../docs/qa/6단계-문항표.md', import.meta.url));
+
 describe('커리큘럼 30강 · 150문항 (명세 1장·10장 6단계)', () => {
+  it('검수용 문항표가 배포본과 같다', () => {
+    if (UPDATE) writeFileSync(tablePath, questionTable(lessons));
+    expect(readFileSync(tablePath, 'utf8')).toBe(questionTable(lessons));
+  });
+
   it('6챕터 × 5강 = 30강, 문항 150개, 유형 4종이 모두 있다', () => {
     expect(lessons).toHaveLength(30);
     expect([0, 1, 2, 3, 4, 5].map((ch) => lessons.filter((l) => l.chapter === ch).length)).toEqual([
@@ -256,6 +297,27 @@ describe('v2 생성기 규칙', () => {
       sceneLabel({ kind: 'inversion', root: 0, quality: 'Major', inversion: 1 }, [64, 67]),
     ).toBe('E · G');
     expect(sceneLabel({ kind: 'circle', root: 0, dir: -1 }, [60, 65, 70])).toBe('C → F → B♭');
+  });
+
+  it('practiceOf: 주제에 맞는 실습 대상 (모든 커리큘럼 주제에서 정의됨)', () => {
+    expect(practiceOf({ kind: 'circle', root: 0, dir: -1 })).toEqual({
+      mode: 'circle',
+      root: 0,
+      dir: -1,
+    });
+    expect(practiceOf({ kind: 'progression', root: 0, degrees: [2, 5, 1] })).toEqual({
+      mode: 'chord',
+      root: 2,
+      quality: 'Minor',
+      inversion: 0,
+    });
+    expect(practiceOf({ kind: 'voicelead', root: 0 })).toEqual({
+      mode: 'chord',
+      root: 5,
+      quality: 'Major',
+      inversion: 2,
+    });
+    for (const c of curriculum) expect(practiceOf(c.topic).mode).toMatch(/^(circle|chord)$/u);
   });
 
   it('answerSpecOf: 문제 유형을 채점 스펙으로', () => {

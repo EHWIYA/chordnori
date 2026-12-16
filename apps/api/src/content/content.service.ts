@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { toPublicLesson } from '@chordnori/content-schema';
-import type { Lesson } from '@chordnori/content-schema';
+import { describeTopic, visualOf } from '@chordnori/content-engine';
+import { readLesson, toPublicLessonV2 } from '@chordnori/content-schema';
 import { grade } from '@chordnori/quiz-engine';
 import type { AnswerSpec } from '@chordnori/quiz-engine';
 import { z } from 'zod';
@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma.service.js';
 
 export const answerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('choice'), index: z.number().int().min(0).max(3) }),
+  z.object({ type: z.literal('ox'), value: z.boolean() }),
   z.object({
     type: z.literal('pitch-set'),
     notes: z.array(z.number().int().min(0).max(127)).min(1).max(12),
@@ -19,20 +20,22 @@ export const answerSchema = z.discriminatedUnion('type', [
 
 const guestGradeSchema = z.object({ questionId: z.uuid(), answer: answerSchema });
 
-/** 강의 요약 (배포본 메타데이터). */
+/** 강의 요약 (배포본 메타데이터). v1 배포본도 v2로 읽어 같은 모양으로 준다. */
 function summary(
   slug: string,
   v: { id: string; version: number; bodyJson: unknown; publishedAt: Date },
 ) {
-  const b = v.bodyJson as Lesson;
+  const b = readLesson(v.bodyJson);
+  const { mark, desc } = describeTopic(b.topic);
   return {
     id: slug,
     title: b.title,
     chapter: b.chapter,
-    root: b.root,
-    type: b.type,
-    visual: b.visual,
-    dir: b.dir,
+    topic: b.topic,
+    visual: visualOf(b.topic),
+    mark,
+    desc,
+    questionCount: b.questions.length,
     version: v.version,
     versionId: v.id,
     publishedAt: v.publishedAt.toISOString(),
@@ -107,7 +110,7 @@ export class ContentService {
       conceptId: v.lesson.conceptId,
       latestVersion: v.lesson.latestPublishedVersion,
       checksum: v.checksum,
-      lesson: toPublicLesson(v.bodyJson as unknown as Lesson),
+      lesson: toPublicLessonV2(readLesson(v.bodyJson)),
     };
   }
 

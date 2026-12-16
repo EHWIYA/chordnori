@@ -7,10 +7,10 @@ import type {
 import { openDatabaseAsync } from 'expo-sqlite';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import {
-  SCHEMA_SQL,
   attemptFromRow,
   attemptToRow,
   insertSql,
+  migrationSql,
   named,
   progressFromRow,
   progressToRow,
@@ -26,7 +26,11 @@ export class SqliteStore implements GuestStore {
 
   constructor(name = 'chordnori-guest.db') {
     this.db = openDatabaseAsync(name).then(async (db) => {
-      await db.execAsync(SCHEMA_SQL);
+      // journal_mode는 트랜잭션 안에서 바꿀 수 없어 먼저 설정한다
+      await db.execAsync('PRAGMA journal_mode = WAL;');
+      const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+      const sql = migrationSql(row?.user_version ?? 0);
+      if (sql) await db.withTransactionAsync(() => db.execAsync(sql));
       return db;
     });
   }
@@ -68,6 +72,16 @@ export class SqliteStore implements GuestStore {
       'SELECT COUNT(*) AS total, SUM(correct) AS correct FROM attempts',
     );
     return { total: r?.total ?? 0, correct: r?.correct ?? 0 };
+  }
+  async correctQuestionIds(lessonId: string, version: number) {
+    const rows = await (
+      await this.db
+    ).getAllAsync<{ question_id: string }>(
+      "SELECT DISTINCT question_id FROM attempts WHERE lesson_id = ? AND version = ? AND correct = 1 AND question_id <> ''",
+      lessonId,
+      version,
+    );
+    return rows.map((r) => r.question_id);
   }
   async getProgress(key: string) {
     const r = await (

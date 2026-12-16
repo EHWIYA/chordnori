@@ -1,9 +1,7 @@
-import { stepEvents } from '@chordnori/audio-engine';
+import { playbackEvents } from '@chordnori/audio-engine';
+import { playbackOf, practiceOf, sceneLabel, visualOf } from '@chordnori/content-engine';
 import { STEP_TIMES } from '@chordnori/content-schema';
-import type { PublicLesson } from '@chordnori/content-schema';
-import { ROOT_NAMES, spellChord } from '@chordnori/music-engine';
-import type { ChordQuality } from '@chordnori/music-engine';
-import { stageCircle } from '@chordnori/visual-engine';
+import type { PublicLessonV2 } from '@chordnori/content-schema';
 import { useCallback } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { playNow } from '../audio/rn-output';
@@ -37,18 +35,7 @@ export function Shorts() {
   );
 }
 
-function bigText(l: PublicLesson, notes: readonly number[]) {
-  if (l.visual === 'circle') {
-    return stageCircle(notes, { cx: 0, cy: 0, r: 1 })
-      .path.map((n) => n.label)
-      .join(' → ');
-  }
-  return spellChord(ROOT_NAMES[l.root]!, l.type as ChordQuality)
-    .slice(0, notes.length)
-    .join(' · ');
-}
-
-function Player({ view, l }: { view: LessonView; l: PublicLesson }) {
+function Player({ view, l }: { view: LessonView; l: PublicLessonV2 }) {
   const completed = useCompleted();
   const started = useMarkStarted();
   const { openQuiz, notify, setPractice, go } = useNav();
@@ -58,8 +45,11 @@ function Player({ view, l }: { view: LessonView; l: PublicLesson }) {
     [started, t],
   );
   const { timeMs, playing, scene, play, pause, seek } = usePlayer(l, onPlay);
+  const practice = practiceOf(l.topic);
   const hear = () =>
-    playNow(stepEvents(l.visual, scene.notes)).catch(() => notify('오디오를 재생하지 못했습니다.'));
+    playNow(playbackEvents(playbackOf(l.topic), scene.notes)).catch(() =>
+      notify('오디오를 재생하지 못했습니다.'),
+    );
 
   return (
     <ScrollView contentContainerStyle={ui.screen}>
@@ -82,10 +72,10 @@ function Player({ view, l }: { view: LessonView; l: PublicLesson }) {
           </Text>
         </View>
         <Text style={{ color: '#fff', fontSize: 28, fontWeight: '800' }}>
-          {bigText(l, scene.notes)}
+          {sceneLabel(l.topic, scene.notes)}
         </Text>
-        {l.visual === 'circle' ? (
-          <StageCircle notes={scene.notes} dir={l.dir} />
+        {visualOf(l.topic) === 'circle' ? (
+          <StageCircle notes={scene.notes} dir={l.topic.kind === 'circle' ? l.topic.dir : 1} />
         ) : (
           <Piano notes={scene.notes} height={110} label="장면 건반" />
         )}
@@ -117,13 +107,18 @@ function Player({ view, l }: { view: LessonView; l: PublicLesson }) {
       </View>
       <View style={ui.row}>
         <Button
-          title={l.visual === 'circle' ? '5도권 실습' : '건반 실습'}
+          title={practice.mode === 'circle' ? '5도권 실습' : '건반 실습'}
           onPress={() => {
             pause();
             setPractice(
-              l.visual === 'circle'
-                ? { mode: 'circle', key: l.root, dir: l.dir }
-                : { mode: 'chord', root: l.root, type: l.type as ChordQuality, inv: 0 },
+              practice.mode === 'circle'
+                ? { mode: 'circle', key: practice.root, dir: practice.dir }
+                : {
+                    mode: 'chord',
+                    root: practice.root,
+                    type: practice.quality,
+                    inv: practice.inversion,
+                  },
             );
             go('practice');
           }}

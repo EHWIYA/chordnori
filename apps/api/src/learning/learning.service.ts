@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Lesson } from '@chordnori/content-schema';
+import { readLesson } from '@chordnori/content-schema';
 import { grade } from '@chordnori/quiz-engine';
 import type { AnswerSpec } from '@chordnori/quiz-engine';
 import { transition } from '@chordnori/review-engine';
@@ -257,7 +257,7 @@ export class LearningService {
       const v = r.question.lessonVersion;
       return reviewDto(r, {
         lessonId: v.lesson.slug,
-        title: (v.bodyJson as unknown as Lesson).title,
+        title: readLesson(v.bodyJson).title,
       })!;
     });
   }
@@ -277,7 +277,7 @@ export class LearningService {
         attemptId: a.id,
         questionId: a.questionId,
         lessonId: v.lesson.slug,
-        title: (v.bodyJson as unknown as Lesson).title,
+        title: readLesson(v.bodyJson).title,
         version: v.version,
         correct: a.correct,
         submittedAt: a.submittedAt.toISOString(),

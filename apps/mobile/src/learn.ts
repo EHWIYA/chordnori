@@ -1,15 +1,7 @@
-import type { LessonSummary } from '@chordnori/api-client';
+import type { Answer, LessonSummary } from '@chordnori/api-client';
 import { markStarted, submitAnswer, summary } from '@chordnori/guest-model';
 import type { Summary } from '@chordnori/guest-model';
 import { CHAPTER_TITLES } from '@chordnori/content-schema';
-import {
-  CHORD_FORMULAS,
-  FIFTH_NAMES,
-  ROOT_NAMES,
-  circleNext,
-  pitchClassOf,
-} from '@chordnori/music-engine';
-import type { ChordQuality } from '@chordnori/music-engine';
 import { isDue } from '@chordnori/review-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, useLearner } from './api';
@@ -21,8 +13,6 @@ import { SqliteStore } from './guest/sqlite-store';
  */
 export const guestStore = new SqliteStore();
 
-const fifthName = (pc: number) => FIFTH_NAMES.find((n) => pitchClassOf(n) === pc)!;
-
 export interface LessonView {
   lesson: LessonSummary;
   mark: string;
@@ -30,16 +20,12 @@ export interface LessonView {
   chapterName: string;
 }
 
+/** 썸네일 글자·설명은 서버가 주제에서 만들어 준다. */
 export function toView(lesson: LessonSummary): LessonView {
-  const circle = lesson.visual === 'circle';
   return {
     lesson,
-    mark: circle
-      ? `${fifthName(lesson.root)} → ${fifthName(circleNext(lesson.root, lesson.dir))}`
-      : `${ROOT_NAMES[lesson.root]} ${lesson.type}`,
-    desc: circle
-      ? `완전5도 ${lesson.dir === 1 ? '위' : '아래'}로 이동하는 조성의 지도`
-      : `반음 공식 ${CHORD_FORMULAS[lesson.type as ChordQuality].join(' · ')}`,
+    mark: lesson.mark,
+    desc: lesson.desc,
     chapterName: CHAPTER_TITLES[lesson.chapter] ?? '',
   };
 }
@@ -137,7 +123,9 @@ export interface QuizSubmit {
   lesson: { id: string; version: number; versionId: string };
   conceptId: string;
   questionId: string;
-  choice: number;
+  answer: Answer;
+  /** 그 강의 버전의 문제 수 (게스트 완료 판정). */
+  totalQuestions: number;
   reviewing: boolean;
 }
 
@@ -151,12 +139,14 @@ export function useSubmitAnswer() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async (v: QuizSubmit): Promise<{ correct: boolean; explanation: string }> => {
-      const answer = { type: 'choice' as const, index: v.choice };
+      const { answer } = v;
       if (who === 'guest') {
         return submitAnswer(guestStore, {
           clientAttemptId: v.clientAttemptId,
           lesson: v.lesson,
-          choice: v.choice,
+          questionId: v.questionId,
+          answer,
+          totalQuestions: v.totalQuestions,
           now: new Date(),
           grade: () => api.gradeGuest(v.questionId, answer),
         });

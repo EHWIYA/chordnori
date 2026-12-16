@@ -1,3 +1,4 @@
+import type { Answer } from '@chordnori/quiz-engine';
 import { isDue, transition } from '@chordnori/review-engine';
 import type { AttemptRecord, GuestStore, ProgressRecord, ReviewRecord } from './store.js';
 
@@ -26,7 +27,10 @@ export interface Graded {
 export interface SubmitInput {
   clientAttemptId: string;
   lesson: LessonRef;
-  choice: number;
+  questionId: string;
+  answer: Answer;
+  /** 그 강의 버전의 문제 수. 모두 한 번 이상 맞히면 완료 (서버와 같은 규칙). */
+  totalQuestions: number;
   now: Date;
   /** 채점 요청. 같은 시도를 이미 기록했으면 부르지 않는다. */
   grade: () => Promise<Graded>;
@@ -62,13 +66,38 @@ export function markStarted(store: GuestStore, lesson: LessonRef, now: Date): Pr
   return store.transaction(() => upsertProgress(store, lesson, 'started', now));
 }
 
+/** 키 순서를 고정한 JSON (같은 답인지 비교). */
+function stableJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(stableJson).join(',')}]`;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    return `{${Object.keys(o)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stableJson(o[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+function assertAnswer(a: unknown): asserts a is Answer {
+  const t = (a as { type?: unknown } | null)?.type;
+  if (t !== 'choice' && t !== 'ox' && t !== 'pitch-set' && t !== 'bass') {
+    throw new RangeError('답 형식이 올바르지 않습니다');
+  }
+}
+
 async function replay(
   store: GuestStore,
   prev: AttemptRecord,
-  input: Pick<SubmitInput, 'clientAttemptId' | 'lesson' | 'choice'>,
+  input: Pick<SubmitInput, 'clientAttemptId' | 'lesson' | 'questionId' | 'answer'>,
 ): Promise<SubmitResult> {
-  const { lesson, choice } = input;
-  if (prev.choice !== choice || prev.lessonId !== lesson.id || prev.version !== lesson.version) {
+  const { lesson } = input;
+  if (
+    prev.questionId !== input.questionId ||
+    stableJson(prev.answer) !== stableJson(input.answer) ||
+    prev.lessonId !== lesson.id ||
+    prev.version !== lesson.version
+  ) {
     throw new AttemptConflictError(`이미 다른 답으로 제출한 시도입니다: ${input.clientAttemptId}`);
   }
   return {
@@ -79,14 +108,16 @@ async function replay(
 }
 
 /**
- * 퀴즈 답 하나를 서버에서 채점받고, 시도·진도·복습을 한 트랜잭션으로 기록한다.
+ * 퀴즈 문제 하나의 답을 서버에서 채점받고, 시도·진도·복습을 한 트랜잭션으로 기록한다.
  * 같은 clientAttemptId·같은 답은 처음 결과를 돌려주고(다시 채점하지 않음), 다른 답은 AttemptConflictError.
  * 채점은 네트워크라 IndexedDB 트랜잭션 밖에서 하고, 기록할 때 한 번 더 중복을 확인한다.
  */
 export async function submitAnswer(store: GuestStore, input: SubmitInput): Promise<SubmitResult> {
-  const { clientAttemptId, lesson, choice, now } = input;
-  if (!Number.isInteger(choice) || choice < 0 || choice > 3) {
-    throw new RangeError('보기 번호는 0~3이어야 합니다');
+  const { clientAttemptId, lesson, questionId, answer, totalQuestions, now } = input;
+  assertAnswer(answer);
+  if (!questionId) throw new RangeError('문제 ID가 필요합니다');
+  if (!Number.isInteger(totalQuestions) || totalQuestions < 1) {
+    throw new RangeError('문제 수는 1 이상이어야 합니다');
   }
   const prev = await store.getAttempt(clientAttemptId);
   if (prev) return replay(store, prev, input);
@@ -101,14 +132,21 @@ export async function submitAnswer(store: GuestStore, input: SubmitInput): Promi
       clientAttemptId,
       lessonId: lesson.id,
       version: lesson.version,
-      choice,
+      questionId,
+      answer,
       correct: result.correct,
       ruleVersion: result.ruleVersion,
       explanation: result.explanation,
       at: now.toISOString(),
     } satisfies AttemptRecord);
 
-    await upsertProgress(store, lesson, result.correct ? 'completed' : 'started', now);
+    const solved = await store.correctQuestionIds(lesson.id, lesson.version);
+    await upsertProgress(
+      store,
+      lesson,
+      solved.length >= totalQuestions ? 'completed' : 'started',
+      now,
+    );
 
     const key = conceptKey(lesson);
     const prevReview = await store.getReview(key);

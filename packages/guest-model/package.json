@@ -22,6 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@chordnori/quiz-engine": "workspace:*",
     "@chordnori/review-engine": "workspace:*"
   }
 }

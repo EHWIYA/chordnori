@@ -1,4 +1,10 @@
-import { STEP_KINDS, STEP_TIMES, draftV2Schema, lessonV2Schema } from '@chordnori/content-schema';
+import {
+  STEP_KINDS,
+  STEP_TIMES,
+  draftV2Schema,
+  lessonV2Schema,
+  toPublicQuestion,
+} from '@chordnori/content-schema';
 import type { DraftV2, LessonV2, Question, Topic } from '@chordnori/content-schema';
 import {
   CHORD_FORMULAS,
@@ -917,6 +923,51 @@ export const playbackOf = (t: Topic): Playback => facts(t).playback;
 export const visualOf = (t: Topic): 'piano' | 'circle' =>
   t.kind === 'circle' ? 'circle' : 'piano';
 
+/** Learn 실습 화면으로 넘길 대상: 5도권 또는 코드(근음·종류·전위). */
+export type PracticeTarget =
+  | { mode: 'circle'; root: number; dir: 1 | -1 }
+  | { mode: 'chord'; root: number; quality: ChordQuality; inversion: number };
+
+export function practiceOf(t: Topic): PracticeTarget {
+  const major = (root: number): PracticeTarget => ({
+    mode: 'chord',
+    root: mod12(root),
+    quality: 'Major',
+    inversion: 0,
+  });
+  switch (t.kind) {
+    case 'circle':
+      return { mode: 'circle', root: t.root, dir: t.dir };
+    case 'keysig':
+    case 'relative':
+      return { mode: 'circle', root: t.root, dir: 1 };
+    case 'chord':
+    case 'guidetones':
+      return { mode: 'chord', root: t.root, quality: t.quality, inversion: 0 };
+    case 'inversion':
+      return { mode: 'chord', root: t.root, quality: t.quality, inversion: t.inversion };
+    case 'scale':
+      return {
+        mode: 'chord',
+        root: t.root,
+        quality: t.mode === 'major' ? 'Major' : 'Minor',
+        inversion: 0,
+      };
+    case 'function':
+    case 'progression': {
+      const c = diatonicChord(t.root, t.kind === 'function' ? t.degree : t.degrees[0]!);
+      return { mode: 'chord', root: c.root, quality: c.quality, inversion: 0 };
+    }
+    case 'voicelead':
+      return { mode: 'chord', root: mod12(t.root + 5), quality: 'Major', inversion: 2 };
+    case 'naturals':
+      return major(0);
+    case 'interval':
+    case 'diatonic':
+      return major(t.root);
+  }
+}
+
 /** 구간 음표 기준값: 질문 1음, 원리 2음, 이후 전체 (보이스 리딩은 따로 정함). */
 export function expectedNotesV2(t: Topic, stepIndex: number): number[] {
   const f = facts(t);
@@ -1033,7 +1084,7 @@ export function questionsOfV2(lesson: LessonV2): PublishedQuestionV2[] {
     key: q.id,
     type: q.type,
     prompt: q.prompt,
-    options: q.type === 'choice' ? [...q.options] : [],
+    options: toPublicQuestion(q).options,
     answerSpec: answerSpecOf(q),
     explanation: q.explanation,
     ruleVersion: QUIZ_RULE_VERSION,

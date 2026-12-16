@@ -1,6 +1,6 @@
-import { stepEvents } from '@chordnori/audio-engine';
-import { sceneAt } from '@chordnori/content-engine';
-import type { PublicLesson } from '@chordnori/content-schema';
+import { playbackEvents } from '@chordnori/audio-engine';
+import { playbackOf, sceneAt } from '@chordnori/content-engine';
+import type { PublicLessonV2 } from '@chordnori/content-schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { audio } from './audio/rn-output';
@@ -13,7 +13,7 @@ export const formatClock = (ms: number) => `0:${String(Math.floor(ms / 1000)).pa
  * 장면이 바뀌면 그 장면 음, 정지·탐색·앱 백그라운드 전환 때 예약 음 정리.
  */
 export function usePlayer(
-  lesson: Pick<PublicLesson, 'id' | 'version' | 'steps' | 'visual'>,
+  lesson: Pick<PublicLessonV2, 'id' | 'version' | 'steps' | 'topic'>,
   onPlay: () => void,
 ) {
   const [timeMs, setTimeMs] = useState(0);
@@ -68,8 +68,8 @@ export function usePlayer(
   useEffect(() => {
     if (!playing || scene.index === lastScene.current) return;
     lastScene.current = scene.index;
-    audio.play(stepEvents(lesson.visual, scene.notes));
-  }, [playing, scene.index, scene.notes, lesson.visual]);
+    audio.play(playbackEvents(playbackOf(lesson.topic), scene.notes));
+  }, [playing, scene.index, scene.notes, lesson.topic]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {

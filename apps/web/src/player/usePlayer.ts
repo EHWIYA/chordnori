@@ -1,6 +1,6 @@
-import { stepEvents } from '@chordnori/audio-engine';
-import { sceneAt } from '@chordnori/content-engine';
-import type { PublicLesson } from '@chordnori/content-schema';
+import { playbackEvents } from '@chordnori/audio-engine';
+import { playbackOf, sceneAt } from '@chordnori/content-engine';
+import type { PublicLessonV2 } from '@chordnori/content-schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/tone-output.js';
 import { useUi } from '../state.js';
@@ -12,7 +12,7 @@ export const END_MS = 45_000;
  * 재생 중 장면이 바뀌면 그 장면의 음을 울린다. 정지·탐색·화면 숨김 때 예약된 음을 정리한다.
  */
 export function usePlayer(
-  lesson: Pick<PublicLesson, 'id' | 'version' | 'steps' | 'visual'>,
+  lesson: Pick<PublicLessonV2, 'id' | 'version' | 'steps' | 'topic'>,
   onPlay: () => void,
 ) {
   const [timeMs, setTimeMs] = useState(0);
@@ -68,8 +68,8 @@ export function usePlayer(
   useEffect(() => {
     if (!playing || scene.index === lastScene.current) return;
     lastScene.current = scene.index;
-    audio.play(stepEvents(lesson.visual, scene.notes));
-  }, [playing, scene.index, scene.notes, lesson.visual]);
+    audio.play(playbackEvents(playbackOf(lesson.topic), scene.notes));
+  }, [playing, scene.index, scene.notes, lesson.topic]);
 
   useEffect(() => {
     const onVisibility = () => {

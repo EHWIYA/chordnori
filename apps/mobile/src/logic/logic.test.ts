@@ -1,8 +1,12 @@
+/// <reference types="node" />
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
+  SCHEMA_VERSION,
   attemptFromRow,
   attemptToRow,
   insertSql,
+  migrationSql,
   named,
   reviewFromRow,
   reviewToRow,
@@ -60,7 +64,8 @@ describe('SQLite 행 변환', () => {
       clientAttemptId: 'a1',
       lessonId: 'c-major',
       version: 1,
-      choice: 2,
+      questionId: 'q-uuid',
+      answer: { type: 'pitch-set' as const, notes: [60, 64, 67] },
       correct: true,
       ruleVersion: 2,
       explanation: 'e',
@@ -91,5 +96,61 @@ describe('SQLite 행 변환', () => {
       'INSERT OR REPLACE INTO t (a, b) VALUES ($a, $b)',
     );
     expect(named(row)).toEqual({ $a: 1, $b: null });
+  });
+});
+
+describe('게스트 SQLite 스키마 (node:sqlite로 실제 실행)', () => {
+  const V1 = `
+CREATE TABLE attempts (
+  client_attempt_id TEXT PRIMARY KEY NOT NULL,
+  lesson_id TEXT NOT NULL, version INTEGER NOT NULL, choice INTEGER NOT NULL,
+  correct INTEGER NOT NULL, rule_version INTEGER NOT NULL, explanation TEXT NOT NULL, at TEXT NOT NULL
+);
+CREATE TABLE progress (lesson_key TEXT PRIMARY KEY NOT NULL, lesson_id TEXT NOT NULL, version INTEGER NOT NULL, status TEXT NOT NULL, completed_at TEXT, updated_at TEXT NOT NULL);
+CREATE TABLE reviews (concept_key TEXT PRIMARY KEY NOT NULL, lesson_id TEXT NOT NULL, version INTEGER NOT NULL, stage INTEGER NOT NULL, due_at TEXT, wrong_count INTEGER NOT NULL, completed INTEGER NOT NULL, last_attempt_id TEXT NOT NULL, updated_at TEXT NOT NULL);
+INSERT INTO attempts VALUES ('a1', 'c-major', 1, 2, 1, 2, 'e', '2026-12-16T00:00:00.000Z');
+PRAGMA user_version = 1;`;
+  const userVersion = (db: DatabaseSync) =>
+    (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+
+  it('새 DB는 최신 스키마로 만들고, 최신이면 할 일이 없다', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(migrationSql(0)!);
+    expect(userVersion(db)).toBe(SCHEMA_VERSION);
+    expect(migrationSql(SCHEMA_VERSION)).toBeNull();
+    const row = attemptToRow({
+      clientAttemptId: 'x',
+      lessonId: 'l',
+      version: 1,
+      questionId: 'q',
+      answer: { type: 'ox', value: true },
+      correct: true,
+      ruleVersion: 2,
+      explanation: 'e',
+      at: '2026-12-16T00:00:00.000Z',
+    });
+    db.prepare(insertSql('attempts', row, 'INSERT')).run(named(row));
+    expect(attemptFromRow(db.prepare('SELECT * FROM attempts').get() as never).answer).toEqual({
+      type: 'ox',
+      value: true,
+    });
+  });
+
+  it('스키마 1의 보기 번호를 객관식 답 JSON으로 옮긴다', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(V1);
+    db.exec(migrationSql(1)!);
+    expect(userVersion(db)).toBe(2);
+    const a = attemptFromRow(db.prepare('SELECT * FROM attempts').get() as never);
+    expect(a).toMatchObject({
+      clientAttemptId: 'a1',
+      questionId: '',
+      answer: { type: 'choice', index: 2 },
+      correct: true,
+    });
+  });
+
+  it('모르는 버전은 거부한다', () => {
+    expect(() => migrationSql(99)).toThrow();
   });
 });

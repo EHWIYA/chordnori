@@ -1,32 +1,17 @@
 import { STEP_TIMES } from '@chordnori/content-schema';
-import { stepEvents } from '@chordnori/audio-engine';
-import { ROOT_NAMES, spellChord } from '@chordnori/music-engine';
-import type { ChordQuality } from '@chordnori/music-engine';
-import { stageCircle } from '@chordnori/visual-engine';
+import { playbackEvents } from '@chordnori/audio-engine';
+import { playbackOf, practiceOf, sceneLabel, visualOf } from '@chordnori/content-engine';
 import { useCallback } from 'react';
 import { playNow } from '../audio/tone-output.js';
 import { StageCircle } from '../components/Circle.js';
 import { Heading, LessonCard } from '../components/LessonCard.js';
 import { Piano } from '../components/Piano.js';
-import type { PublicLesson } from '@chordnori/content-schema';
+import type { PublicLessonV2 } from '@chordnori/content-schema';
 import { useFindLesson, useLessonPayload, useLessons } from '../content/lessons.js';
 import type { LessonView } from '../content/lessons.js';
 import { useCompleted, useMarkStarted } from '../learn/queries.js';
 import { END_MS, formatClock, usePlayer } from '../player/usePlayer.js';
 import { go, useUi } from '../state.js';
-
-/** 장면의 큰 글자: 건반은 지금까지 쌓인 구성음, 5도권은 지나온 조성. */
-function bigText(view: LessonView, notes: readonly number[]) {
-  const l = view.lesson;
-  if (l.visual === 'circle') {
-    return stageCircle(notes, { cx: 0, cy: 0, r: 1 })
-      .path.map((n) => n.label)
-      .join(' → ');
-  }
-  return spellChord(ROOT_NAMES[l.root]!, l.type as ChordQuality)
-    .slice(0, notes.length)
-    .join(' · ');
-}
 
 export function Shorts({ id }: { id: string | null }) {
   const LESSONS = useLessons();
@@ -65,7 +50,7 @@ function ShortsPlayer({
   others,
 }: {
   view: LessonView;
-  l: PublicLesson;
+  l: PublicLessonV2;
   others: readonly LessonView[];
 }) {
   const completed = useCompleted();
@@ -80,14 +65,18 @@ function ShortsPlayer({
   );
   const { timeMs, playing, scene, play, pause, seek } = usePlayer(l, onPlay);
 
+  const visual = visualOf(l.topic);
+  const practice = practiceOf(l.topic);
   const hear = () =>
-    playNow(stepEvents(l.visual, scene.notes)).catch(() => notify('오디오를 재생하지 못했습니다.'));
+    playNow(playbackEvents(playbackOf(l.topic), scene.notes)).catch(() =>
+      notify('오디오를 재생하지 못했습니다.'),
+    );
   const toPractice = () => {
     pause();
     setPractice(
-      l.visual === 'circle'
-        ? { mode: 'circle', circleKey: l.root, dir: l.dir }
-        : { mode: 'chord', root: l.root, type: l.type as ChordQuality, inv: 0 },
+      practice.mode === 'circle'
+        ? { mode: 'circle', circleKey: practice.root, dir: practice.dir }
+        : { mode: 'chord', root: practice.root, type: practice.quality, inv: practice.inversion },
     );
     go('practice');
   };
@@ -115,9 +104,9 @@ function ShortsPlayer({
             <div className="eyebrow">
               0{scene.index + 1} / {scene.kind}
             </div>
-            <div className="bigchord">{bigText(view, scene.notes)}</div>
-            {l.visual === 'circle' ? (
-              <StageCircle notes={scene.notes} dir={l.dir} />
+            <div className="bigchord">{sceneLabel(l.topic, scene.notes)}</div>
+            {visual === 'circle' ? (
+              <StageCircle notes={scene.notes} dir={l.topic.kind === 'circle' ? l.topic.dir : 1} />
             ) : (
               <Piano mini notes={scene.notes} label="장면 건반" />
             )}
@@ -175,7 +164,7 @@ function ShortsPlayer({
             </div>
             <div className="row" style={{ marginTop: 15 }}>
               <button type="button" className="btn outlined" onClick={toPractice}>
-                {l.visual === 'circle' ? '5도권 실습' : '건반 실습'}
+                {practice.mode === 'circle' ? '5도권 실습' : '건반 실습'}
               </button>
               <button type="button" className="btn primary" onClick={quiz}>
                 퀴즈 도전 →

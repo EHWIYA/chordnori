@@ -5,9 +5,10 @@ import type { Page } from '@playwright/test';
 /** 회원 흐름: 가입 → 서버 채점 → 오답노트(서버) → 새로고침 뒤 로그인 유지 → 로그아웃하면 게스트 기록과 분리. */
 
 const lesson = JSON.parse(
-  readFileSync(new URL('../../contents/fixtures/lessons/c-major.json', import.meta.url), 'utf8'),
-) as { quiz: { options: string[]; answer: number } };
-const wrongOption = lesson.quiz.options[(lesson.quiz.answer + 1) % 4]!;
+  readFileSync(new URL('../../contents/published/c-major.json', import.meta.url), 'utf8'),
+) as { questions: { options?: string[]; answer: number }[] };
+const q1 = lesson.questions[0]!;
+const wrongOption = q1.options![(q1.answer + 1) % 4]!;
 
 const nav = (page: Page, name: string) =>
   page
@@ -29,7 +30,7 @@ test('회원 가입부터 서버 기록·로그아웃까지', async ({ page }, i
   await page.getByRole('button', { name: '가입하기' }).click();
   await expect(page.locator('.tag')).toHaveText('● 회원 학습');
   await expect(page.getByText(email)).toBeVisible();
-  await expect(page.locator('.stats')).toContainText('0 / 5');
+  await expect(page.locator('.stats')).toContainText('0 / 30');
 
   await page.goto('/#/shorts/c-major');
   await page.getByRole('button', { name: '퀴즈 도전 →' }).click();

@@ -1,3 +1,4 @@
+import type { Answer } from '@chordnori/quiz-engine';
 import type { ReviewState } from '@chordnori/review-engine';
 
 /** 게스트 기기에 남기는 퀴즈 시도. 로컬 채점이라 신뢰 점수로 쓰지 않는다 (명세 4장). */
@@ -5,7 +6,9 @@ export interface AttemptRecord {
   clientAttemptId: string;
   lessonId: string;
   version: number;
-  choice: number;
+  /** 서버 문제 ID. 스키마 1에서 옮긴 기록은 빈 문자열. */
+  questionId: string;
+  answer: Answer;
   correct: boolean;
   ruleVersion: number;
   explanation: string;
@@ -38,6 +41,8 @@ export interface GuestStore {
   /** 최근 순. */
   listAttempts(limit: number): Promise<AttemptRecord[]>;
   countAttempts(): Promise<{ total: number; correct: number }>;
+  /** 그 강의 버전에서 한 번 이상 맞힌 문제 ID (중복 없음). */
+  correctQuestionIds(lessonId: string, version: number): Promise<string[]>;
   getProgress(lessonKey: string): Promise<ProgressRecord | undefined>;
   putProgress(p: ProgressRecord): Promise<void>;
   listProgress(): Promise<ProgressRecord[]>;

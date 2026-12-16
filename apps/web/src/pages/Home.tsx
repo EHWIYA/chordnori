@@ -1,6 +1,4 @@
-import { expectedNotes } from '@chordnori/content-engine';
-import { chord } from '@chordnori/music-engine';
-import type { ChordQuality } from '@chordnori/music-engine';
+import { expectedNotesV2 } from '@chordnori/content-engine';
 import { LessonCard, Heading } from '../components/LessonCard.js';
 import { Piano } from '../components/Piano.js';
 import { StageCircle } from '../components/Circle.js';
@@ -47,9 +45,12 @@ export function Home() {
           <div className="hero-piano" aria-hidden="true">
             <div className="heromark">{current.mark}</div>
             {l.visual === 'circle' ? (
-              <StageCircle notes={expectedNotes(l, 4)} dir={l.dir} />
+              <StageCircle
+                notes={expectedNotesV2(l.topic, 4)}
+                dir={l.topic.kind === 'circle' ? l.topic.dir : 1}
+              />
             ) : (
-              <Piano mini notes={chord(l.root, l.type as ChordQuality).midi} />
+              <Piano mini notes={expectedNotesV2(l.topic, 4)} />
             )}
           </div>
         </div>

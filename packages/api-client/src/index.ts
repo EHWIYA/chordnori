@@ -1,4 +1,4 @@
-import type { LessonDraft, PublicLesson } from '@chordnori/content-schema';
+import type { DraftV2, PublicLessonV2, Topic } from '@chordnori/content-schema';
 
 /** HTTP 클라이언트·DTO (명세 7장 `/api/v1`). 서버 응답 모양과 같게 유지하고, 계약 테스트가 경로를 OpenAPI와 맞춘다. */
 
@@ -22,10 +22,12 @@ export interface LessonSummary {
   id: string;
   title: string;
   chapter: number;
-  root: number;
-  type: PublicLesson['type'];
-  visual: PublicLesson['visual'];
-  dir: PublicLesson['dir'];
+  topic: Topic;
+  visual: 'piano' | 'circle';
+  /** 썸네일 큰 글자와 한 줄 설명 (서버가 주제에서 만든다). */
+  mark: string;
+  desc: string;
+  questionCount: number;
   version: number;
   versionId: string;
   publishedAt: string;
@@ -52,7 +54,7 @@ export interface VersionPayload {
   conceptId: string;
   latestVersion: number;
   checksum: string;
-  lesson: PublicLesson;
+  lesson: PublicLessonV2;
 }
 export interface QuestionDto {
   id: string;
@@ -62,6 +64,7 @@ export interface QuestionDto {
 }
 export type Answer =
   | { type: 'choice'; index: number }
+  | { type: 'ox'; value: boolean }
   | { type: 'pitch-set'; notes: number[] }
   | { type: 'bass'; note: number };
 
@@ -117,10 +120,7 @@ export interface DraftInput {
   id: string;
   title: string;
   chapter: number;
-  root: number;
-  type: LessonDraft['type'];
-  visual: LessonDraft['visual'];
-  dir: LessonDraft['dir'];
+  topic: Topic;
 }
 export interface ReviewChecks {
   theory: boolean;
@@ -140,7 +140,7 @@ export interface AdminLessonRow {
 export interface AdminLessonDetail {
   id: string;
   revision: number;
-  draft: LessonDraft;
+  draft: DraftV2;
   updatedAt: string;
   review: { revision: number; checks: ReviewChecks; reviewedAt: string } | null;
   validation: { ok: boolean; errors: { path: string; message: string }[] };
@@ -451,7 +451,7 @@ export class ApiClient {
     create: (input: DraftInput) =>
       this.authed<AdminLessonDetail>('POST', '/api/v1/admin/lessons', input),
     get: (id: string) => this.authed<AdminLessonDetail>('GET', `/api/v1/admin/lessons/${enc(id)}`),
-    saveDraft: (id: string, expectedRevision: number, draft: LessonDraft) =>
+    saveDraft: (id: string, expectedRevision: number, draft: DraftV2) =>
       this.authed<AdminLessonDetail>('PUT', `/api/v1/admin/lessons/${enc(id)}/draft`, {
         expectedRevision,
         draft,

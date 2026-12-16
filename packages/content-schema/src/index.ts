@@ -327,6 +327,13 @@ export function readLesson(raw: unknown): LessonV2 {
   return upgradeLesson(lessonSchema.parse(raw));
 }
 
+/** 저장된 초안(v1 또는 v2)을 v2로 읽는다. 계약에 맞지 않으면 예외. */
+export function readDraft(raw: unknown): DraftV2 {
+  const version = (raw as { schemaVersion?: unknown } | null)?.schemaVersion;
+  if (version === SCHEMA_VERSION_2) return draftV2Schema.parse(raw);
+  return upgradeDraft(draftSchema.parse(raw));
+}
+
 /** JSON 문자열을 크기 → 문법 → v2 계약 순으로 검증한다. */
 export function parseLessonV2Json(json: string): LessonV2 {
   if (utf8ByteLength(json) > MAX_PAYLOAD_BYTES)
