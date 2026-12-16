@@ -297,6 +297,10 @@ describe('v2 생성기 규칙', () => {
       sceneLabel({ kind: 'inversion', root: 0, quality: 'Major', inversion: 1 }, [64, 67]),
     ).toBe('E · G');
     expect(sceneLabel({ kind: 'circle', root: 0, dir: -1 }, [60, 65, 70])).toBe('C → F → B♭');
+    expect(sceneLabel({ kind: 'progression', root: 0, degrees: [2, 5, 1] }, [62, 67])).toBe(
+      'Dm → G',
+    );
+    expect(sceneLabel({ kind: 'diatonic', root: 0 }, [60, 62, 64])).toBe('C · Dm · Em');
   });
 
   it('practiceOf: 주제에 맞는 실습 대상 (모든 커리큘럼 주제에서 정의됨)', () => {
