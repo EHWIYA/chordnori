@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHAPTER_TITLES,
   MAX_PAYLOAD_BYTES,
+  draftSchema,
   STEP_KINDS,
   STEP_TIMES,
   lessonSchema,
@@ -164,5 +166,30 @@ describe('공개 DTO (정답·해설 제외)', () => {
 
   it('공개 스키마는 정답이 섞인 응답을 거부한다', () => {
     expect(publicLessonSchema.safeParse(sample()).success).toBe(false);
+  });
+});
+describe('draftSchema (Studio 초안)', () => {
+  const draft = () => {
+    const { version: _v, status: _s, ...rest } = sample();
+    return { ...rest, status: 'draft' as const };
+  };
+
+  it('버전 없이 status draft인 초안을 통과시킨다', () => {
+    expect(draftSchema.parse(draft())).toEqual(draft());
+  });
+
+  it('배포본 상태나 잘못된 구간은 초안에서도 거부한다', () => {
+    expect(draftSchema.safeParse({ ...draft(), status: 'published' }).success).toBe(false);
+    const bad = clone(draft());
+    bad.steps[2]!.kind = '원리';
+    expect(draftSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('CHAPTER_TITLES', () => {
+  it('chapter 0~5에 대응하는 6개 이름이다', () => {
+    expect(CHAPTER_TITLES).toHaveLength(6);
+    expect(CHAPTER_TITLES[0]).toBe('음악 기초');
+    expect(CHAPTER_TITLES[5]).toBe('코드 진행');
   });
 });

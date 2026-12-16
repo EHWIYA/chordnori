@@ -1,4 +1,4 @@
-// 0단계: 도메인 테이블은 아직 없음. 상세개발명세 6장 기준으로 1단계 이후 추가.
+// 상세개발명세 6장. 테이블·열 이름은 snake_case, PK는 UUID(복합 PK 제외).
 generator client {
   provider     = "prisma-client"
   output       = "../src/generated/prisma"
@@ -7,4 +7,230 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  learner
+  admin
+}
+
+enum ProgressStatus {
+  started
+  completed
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(learner)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  sessions  Session[]
+  attempts  Attempt[]
+  progress  LessonProgress[]
+  reviews   ReviewItem[]
+  drafts    LessonDraft[]
+  checks    ContentReview[]
+  published LessonVersion[]
+  events    AuditEvent[]
+
+  @@map("users")
+}
+
+model Session {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  /// 회전형 refresh 토큰의 SHA-256 (원문은 저장하지 않는다)
+  refreshHash String    @unique @map("refresh_hash")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Chapter {
+  id        String @id @default(uuid()) @db.Uuid
+  slug      String @unique
+  title     String
+  sortOrder Int    @map("sort_order")
+
+  concepts Concept[]
+
+  @@map("chapters")
+}
+
+model Concept {
+  id        String @id @default(uuid()) @db.Uuid
+  chapterId String @map("chapter_id") @db.Uuid
+  slug      String
+  title     String
+  sortOrder Int    @map("sort_order")
+
+  chapter   Chapter      @relation(fields: [chapterId], references: [id])
+  lessons   Lesson[]
+  questions Question[]
+  reviews   ReviewItem[]
+
+  @@unique([chapterId, slug])
+  @@map("concepts")
+}
+
+model Lesson {
+  id                     String   @id @default(uuid()) @db.Uuid
+  conceptId              String   @map("concept_id") @db.Uuid
+  /// 콘텐츠 ID (강의 JSON의 id, 공개 경로에 쓰임)
+  slug                   String   @unique
+  latestPublishedVersion Int?     @map("latest_published_version")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  concept  Concept         @relation(fields: [conceptId], references: [id])
+  draft    LessonDraft?
+  reviews  ContentReview[]
+  versions LessonVersion[]
+
+  @@map("lessons")
+}
+
+model LessonDraft {
+  lessonId  String   @id @map("lesson_id") @db.Uuid
+  revision  Int
+  bodyJson  Json     @map("body_json")
+  updatedBy String   @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  editor User   @relation(fields: [updatedBy], references: [id])
+
+  @@map("lesson_drafts")
+}
+
+model ContentReview {
+  id            String   @id @default(uuid()) @db.Uuid
+  lessonId      String   @map("lesson_id") @db.Uuid
+  draftRevision Int      @map("draft_revision")
+  /// { theory, captions, answer, copyright } 4개 검수 (S02)
+  checkJson     Json     @map("check_json")
+  reviewerId    String   @map("reviewer_id") @db.Uuid
+  reviewedAt    DateTime @default(now()) @map("reviewed_at") @db.Timestamptz(3)
+
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  reviewer User   @relation(fields: [reviewerId], references: [id])
+
+  @@unique([lessonId, draftRevision])
+  @@map("content_reviews")
+}
+
+model LessonVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  lessonId      String   @map("lesson_id") @db.Uuid
+  version       Int
+  schemaVersion Int      @map("schema_version")
+  bodyJson      Json     @map("body_json")
+  /// sha256(서버 canonical JSON)
+  checksum      String
+  publishedBy   String   @map("published_by") @db.Uuid
+  publishedAt   DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
+
+  lesson    Lesson           @relation(fields: [lessonId], references: [id])
+  publisher User             @relation(fields: [publishedBy], references: [id])
+  questions Question[]
+  progress  LessonProgress[]
+
+  @@unique([lessonId, version])
+  @@map("lesson_versions")
+}
+
+model Question {
+  id              String @id @default(uuid()) @db.Uuid
+  lessonVersionId String @map("lesson_version_id") @db.Uuid
+  conceptId       String @map("concept_id") @db.Uuid
+  /// 강의 안 순서 (0부터)
+  sortOrder       Int    @map("sort_order")
+  type            String
+  prompt          String
+  optionsJson     Json   @map("options_json")
+  answerSpec      Json   @map("answer_spec")
+  explanation     String
+  ruleVersion     Int    @map("rule_version")
+
+  lessonVersion LessonVersion @relation(fields: [lessonVersionId], references: [id])
+  concept       Concept       @relation(fields: [conceptId], references: [id])
+  attempts      Attempt[]
+  reviews       ReviewItem[]
+
+  @@unique([lessonVersionId, sortOrder])
+  @@map("questions")
+}
+
+model Attempt {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  clientAttemptId String   @map("client_attempt_id") @db.Uuid
+  questionId      String   @map("question_id") @db.Uuid
+  answerJson      Json     @map("answer_json")
+  correct         Boolean
+  ruleVersion     Int      @map("rule_version")
+  submittedAt     DateTime @default(now()) @map("submitted_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([userId, clientAttemptId])
+  @@index([userId, submittedAt])
+  @@map("attempts")
+}
+
+model LessonProgress {
+  userId          String         @map("user_id") @db.Uuid
+  lessonVersionId String         @map("lesson_version_id") @db.Uuid
+  status          ProgressStatus
+  completedAt     DateTime?      @map("completed_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonVersion LessonVersion @relation(fields: [lessonVersionId], references: [id])
+
+  @@id([userId, lessonVersionId])
+  @@map("lesson_progress")
+}
+
+model ReviewItem {
+  userId        String    @map("user_id") @db.Uuid
+  conceptId     String    @map("concept_id") @db.Uuid
+  /// 마지막으로 틀리거나 맞힌 문제 (다시 풀 때 출제)
+  questionId    String    @map("question_id") @db.Uuid
+  stage         Int
+  wrongCount    Int       @map("wrong_count")
+  dueAt         DateTime? @map("due_at") @db.Timestamptz(3)
+  completed     Boolean   @default(false)
+  lastAttemptId String    @map("last_attempt_id") @db.Uuid
+  updatedAt     DateTime  @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept  Concept  @relation(fields: [conceptId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@id([userId, conceptId])
+  @@index([userId, dueAt])
+  @@map("review_items")
+}
+
+model AuditEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  targetId  String?  @map("target_id")
+  /// 민감값(비밀번호·토큰·이메일)은 넣지 않는다
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@map("audit_events")
 }

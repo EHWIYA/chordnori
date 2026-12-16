@@ -1,21 +1,22 @@
+import { expectedNotes } from '@chordnori/content-engine';
 import { chord } from '@chordnori/music-engine';
 import type { ChordQuality } from '@chordnori/music-engine';
 import { LessonCard, Heading } from '../components/LessonCard.js';
 import { Piano } from '../components/Piano.js';
 import { StageCircle } from '../components/Circle.js';
-import { CHAPTERS, LESSONS, findLesson } from '../content/lessons.js';
-import { useProgress, useSummary } from '../guest/queries.js';
+import { CHAPTERS, useFindLesson, useLessons } from '../content/lessons.js';
+import { useCompleted, useSummary } from '../learn/queries.js';
 import { go } from '../state.js';
 
-export function useCompleted() {
-  const { data } = useProgress();
-  return new Set((data ?? []).filter((p) => p.status === 'completed').map((p) => p.lessonId));
-}
-
 export function Home() {
+  const LESSONS = useLessons();
+  const findLesson = useFindLesson();
   const { data: s } = useSummary();
   const completed = useCompleted();
-  const current = findLesson(s?.lastLessonId) ?? LESSONS[0]!;
+  const current = findLesson(s?.lastLessonId) ?? LESSONS[0];
+  if (!current) {
+    return <div className="empty">아직 배포된 강의가 없습니다.</div>;
+  }
   const l = current.lesson;
   const total = LESSONS.length;
   const pct = total ? Math.round(((s?.completed ?? 0) / total) * 100) : 0;
@@ -46,7 +47,7 @@ export function Home() {
           <div className="hero-piano" aria-hidden="true">
             <div className="heromark">{current.mark}</div>
             {l.visual === 'circle' ? (
-              <StageCircle notes={l.steps[4]!.notes} dir={l.dir} />
+              <StageCircle notes={expectedNotes(l, 4)} dir={l.dir} />
             ) : (
               <Piano mini notes={chord(l.root, l.type as ChordQuality).midi} />
             )}
@@ -66,7 +67,7 @@ export function Home() {
             >
               <b>
                 {s?.completed ?? 0}/{total}
-                <small>샘플 완료</small>
+                <small>강의 완료</small>
               </b>
             </div>
             <div>
@@ -108,7 +109,7 @@ export function Home() {
       <section className="section">
         <div className="sectiontitle">
           <h2>전체 커리큘럼</h2>
-          <small>6개 챕터 · 샘플 {total}강</small>
+          <small>6개 챕터 · {total}강</small>
         </div>
         <ol className="chapters">
           {CHAPTERS.map((c, i) => {

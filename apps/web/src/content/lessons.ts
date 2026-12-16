@@ -1,5 +1,5 @@
-import { validate } from '@chordnori/content-engine';
-import type { Lesson } from '@chordnori/content-schema';
+import type { LessonSummary } from '@chordnori/api-client';
+import { CHAPTER_TITLES } from '@chordnori/content-schema';
 import {
   CHORD_FORMULAS,
   FIFTH_NAMES,
@@ -8,26 +8,24 @@ import {
   pitchClassOf,
 } from '@chordnori/music-engine';
 import type { ChordQuality } from '@chordnori/music-engine';
-import inputs from '../../../../contents/fixtures/sample-inputs.json';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../api.js';
 
-/** 6챕터와 주제 (프로토타입 Learn v0.4 커리큘럼). */
-export const CHAPTERS: readonly { name: string; topics: readonly string[] }[] = [
-  {
-    name: '음악 기초',
-    topics: ['음이름과 건반', '반음과 온음', '음정', '메이저 스케일', '마이너 스케일'],
-  },
-  { name: '기본 코드', topics: ['근음과 구성음', '메이저', '마이너', '디미니쉬', '어그먼트'] },
-  {
-    name: '5도권',
-    topics: ['상행 5도권', '하행 5도권', '조성과 조표', '관계조', '다이어토닉 코드'],
-  },
-  { name: '코드 전위', topics: ['기본형', '1전위', '2전위', '탑루트', '보이스 리딩'] },
-  { name: '7th 코드', topics: ['Maj7', 'm7', 'Dominant7', 'Half-diminished7', '3음과 7음'] },
-  { name: '코드 진행', topics: ['토닉', '서브도미넌트', '도미넌트', 'ii–V–I', '하행 5도 진행'] },
+/** 6챕터 주제 (프로토타입 Learn v0.4 커리큘럼 안내 문구). 챕터 이름은 content-schema가 기준이다. */
+const TOPICS: readonly (readonly string[])[] = [
+  ['음이름과 건반', '반음과 온음', '음정', '메이저 스케일', '마이너 스케일'],
+  ['근음과 구성음', '메이저', '마이너', '디미니쉬', '어그먼트'],
+  ['상행 5도권', '하행 5도권', '조성과 조표', '관계조', '다이어토닉 코드'],
+  ['기본형', '1전위', '2전위', '탑루트', '보이스 리딩'],
+  ['Maj7', 'm7', 'Dominant7', 'Half-diminished7', '3음과 7음'],
+  ['토닉', '서브도미넌트', '도미넌트', 'ii–V–I', '하행 5도 진행'],
 ];
 
+export const CHAPTERS = CHAPTER_TITLES.map((name, i) => ({ name, topics: TOPICS[i]! }));
+
 export interface LessonView {
-  lesson: Lesson;
+  /** 서버가 준 최신 배포본 요약 (정답 없음). */
+  lesson: LessonSummary;
   /** 썸네일 큰 글자 (예: C Major, C → G). */
   mark: string;
   desc: string;
@@ -39,7 +37,7 @@ export interface LessonView {
 
 const fifthName = (pc: number) => FIFTH_NAMES.find((n) => pitchClassOf(n) === pc)!;
 
-function toView(lesson: Lesson, index: number): LessonView {
+export function toView(lesson: LessonSummary, index: number): LessonView {
   const circle = lesson.visual === 'circle';
   const formula = CHORD_FORMULAS[lesson.type as ChordQuality];
   return {
@@ -51,32 +49,48 @@ function toView(lesson: Lesson, index: number): LessonView {
       ? `완전5도 ${lesson.dir === 1 ? '위' : '아래'}로 이동하는 조성의 지도`
       : `반음 공식 ${formula.join(' · ')}`,
     theme: circle ? 'dark' : index % 2 ? 'mint' : '',
-    chapterName: CHAPTERS[lesson.chapter]!.name,
+    chapterName: CHAPTERS[lesson.chapter]?.name ?? '',
     prerequisite: lesson.chapter > 0 ? CHAPTERS[lesson.chapter - 1]!.name : null,
   };
 }
 
-/**
- * 샘플 강의를 불러와 계약·공식 검증을 통과한 배포본만 쓴다 (명세 L02 배포본만 표시).
- * 3단계는 저장소에 묶인 샘플을 쓰고, 4단계에서 API 조회로 바꾼다.
- */
-function load(): LessonView[] {
-  const files = import.meta.glob<unknown>('../../../../contents/fixtures/lessons/*.json', {
-    eager: true,
-    import: 'default',
+/** 배포된 강의 목록 (명세 L02: 배포본만, 챕터·개념 순서). */
+export const useCatalog = () =>
+  useQuery({
+    queryKey: ['catalog'],
+    queryFn: async () => {
+      const chapters = await api.chapters();
+      return chapters
+        .flatMap((c) => c.concepts.flatMap((k) => k.lessons))
+        .map((l, i) => toView(l, i));
+    },
+    staleTime: 60_000,
+    retry: 1,
   });
-  const byId = new Map<string, Lesson>();
-  for (const [path, raw] of Object.entries(files)) {
-    const r = validate(raw);
-    if (r.ok) byId.set(r.lesson.id, r.lesson);
-    else console.error(`강의 검증 실패: ${path}`, r.errors);
-  }
-  const order = (inputs as { id: string }[]).map((i) => i.id);
-  return [...byId.values()]
-    .sort((a, b) => a.chapter - b.chapter || order.indexOf(a.id) - order.indexOf(b.id))
-    .map(toView);
+
+/** App이 목록을 받은 뒤에만 페이지를 그리므로 빈 배열은 로딩 중에만 보인다. */
+export function useLessons(): readonly LessonView[] {
+  return useCatalog().data ?? [];
 }
 
-export const LESSONS: readonly LessonView[] = load();
-export const findLesson = (id: string | null | undefined) =>
-  LESSONS.find((l) => l.lesson.id === id);
+export function useFindLesson() {
+  const lessons = useLessons();
+  return (id: string | null | undefined) => lessons.find((v) => v.lesson.id === id);
+}
+
+/** 강의 장면 payload (정답·해설 없음). 버전별로 캐시한다. */
+export const useLessonPayload = (id: string, version: number) =>
+  useQuery({
+    queryKey: ['lesson', id, version],
+    queryFn: () => api.version(id, version),
+    enabled: Boolean(id && version),
+    staleTime: Infinity,
+  });
+
+export const useQuestions = (id: string | undefined, version: number | undefined) =>
+  useQuery({
+    queryKey: ['questions', id, version],
+    queryFn: () => api.questions(id!, version!),
+    enabled: Boolean(id && version),
+    staleTime: Infinity,
+  });

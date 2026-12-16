@@ -1,7 +1,8 @@
 import { STEP_TIMES, lessonSchema, quizSchema } from '@chordnori/content-schema';
 import { CHORD_FORMULAS } from '@chordnori/music-engine';
+import { QUIZ_RULE_VERSION } from '@chordnori/quiz-engine';
 import { describe, expect, it } from 'vitest';
-import { expectedNotes, generate, publish, sceneAt, validate } from './index.js';
+import { expectedNotes, generate, publish, questionsOf, sceneAt, validate } from './index.js';
 import type { DraftInput } from './index.js';
 
 const cMajor: DraftInput = {
@@ -192,5 +193,28 @@ describe('sceneAt(snapshot, timeMs)', () => {
 
   it('숫자가 아닌 시간은 거부한다', () => {
     expect(() => sceneAt(lesson, Number.NaN)).toThrow(RangeError);
+  });
+});
+describe('questionsOf(lesson): 배포본 → 서버 채점용 문제', () => {
+  it('schemaVersion 1은 강의 퀴즈 하나를 객관식 문제로 만든다', () => {
+    const lesson = publish(generate(cMajor), 1);
+    const qs = questionsOf(lesson);
+    expect(qs).toHaveLength(1);
+    expect(qs[0]).toEqual({
+      sortOrder: 0,
+      type: 'choice',
+      prompt: lesson.quiz.prompt,
+      options: lesson.quiz.options,
+      answerSpec: { type: 'choice', answer: lesson.quiz.answer },
+      explanation: lesson.quiz.explanation,
+      ruleVersion: QUIZ_RULE_VERSION,
+    });
+  });
+
+  it('보기 배열은 원본과 따로 복사한다', () => {
+    const lesson = publish(generate(cMajor), 1);
+    const [q] = questionsOf(lesson);
+    q!.options.push('x');
+    expect(lesson.quiz.options).toHaveLength(4);
   });
 });

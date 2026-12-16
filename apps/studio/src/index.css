@@ -1,1 +1,313 @@
 @import 'tailwindcss';
+
+/* Studio: 운영 화면. Learn 디자인 토큰 색을 쓰고 장식은 줄인다. */
+:root {
+  --navy: #191b2d;
+  --purple: #7862d4;
+  --ink: #25263b;
+  --muted: #5f6175;
+  --line: #e4e3ec;
+  --bg: #f5f5f9;
+  --ok: #197b65;
+  --bad: #a13b51;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+}
+body {
+  margin: 0;
+}
+h1 {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 4px 0 8px;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+.muted {
+  color: var(--muted);
+}
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--purple);
+}
+.center {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+.side {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brand {
+  font-weight: 800;
+  font-size: 20px;
+  padding: 4px 8px 12px;
+}
+.brand em {
+  color: #b7a7ff;
+  font-style: normal;
+}
+.lessonlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  overflow-y: auto;
+}
+.item {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+.item small {
+  color: #c9c8d8;
+}
+.item:hover,
+.item.active {
+  background: rgb(255 255 255 / 0.12);
+}
+.item.new {
+  border: 1px dashed rgb(255 255 255 / 0.4);
+  font-weight: 700;
+}
+.account {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  color: #c9c8d8;
+}
+.account .link {
+  color: #fff;
+}
+.main {
+  padding: 24px;
+  max-width: 960px;
+}
+.editor {
+  display: grid;
+  gap: 16px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.panel.narrow {
+  width: min(380px, 90vw);
+  text-align: left;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.field small {
+  font-weight: 400;
+}
+input:not([type='radio'], [type='checkbox']),
+select,
+textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cfcde0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+  color: var(--ink);
+}
+input[readonly] {
+  background: var(--bg);
+}
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: 1px solid #cfcde0;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  justify-self: start;
+}
+.btn.primary {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.link {
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+}
+.error {
+  color: var(--bad);
+  margin: 0;
+}
+.notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+.flow {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.flow li {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.flow li.now {
+  border-color: var(--purple);
+  color: var(--ink);
+  font-weight: 800;
+}
+.flow li.done::before {
+  content: '✓ ';
+  color: var(--ok);
+}
+.options {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.options legend {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.option {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+}
+.option input[type='radio'],
+.check input {
+  width: 22px;
+  height: 22px;
+  justify-self: center;
+  accent-color: var(--purple);
+}
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.check {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 6px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 44px;
+}
+.check span {
+  display: grid;
+  gap: 2px;
+}
+.check small {
+  color: var(--muted);
+}
+.versions {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.versions caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 6px;
+}
+.versions th,
+.versions td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .lessonlist {
+    max-height: 240px;
+  }
+  .main {
+    padding: 14px;
+  }
+}

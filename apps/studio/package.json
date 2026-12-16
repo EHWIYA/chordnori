@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "dependencies": {
+    "@chordnori/api-client": "workspace:*",
     "@chordnori/content-schema": "workspace:*",
     "@chordnori/music-engine": "workspace:*",
     "@tanstack/react-query": "5.108.6",

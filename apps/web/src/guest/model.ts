@@ -1,5 +1,3 @@
-import type { Lesson } from '@chordnori/content-schema';
-import { QUIZ_RULE_VERSION, grade } from '@chordnori/quiz-engine';
 import { isDue, transition } from '@chordnori/review-engine';
 import type { AttemptRecord, GuestStore, ProgressRecord, ReviewRecord } from './store.js';
 
@@ -8,15 +6,30 @@ export class AttemptConflictError extends Error {
   override name = 'AttemptConflictError';
 }
 
-export const lessonKey = (l: Pick<Lesson, 'id' | 'version'>) => `${l.id}@${l.version}`;
+/** 강의 버전 식별자. 공개 강의 요약(id·version)이면 된다. */
+export interface LessonRef {
+  id: string;
+  version: number;
+}
+
+export const lessonKey = (l: LessonRef) => `${l.id}@${l.version}`;
 /** MVP는 강의 하나가 개념 하나다. */
-export const conceptKey = (l: Pick<Lesson, 'id'>) => l.id;
+export const conceptKey = (l: Pick<LessonRef, 'id'>) => l.id;
+
+/** 서버 채점 결과 (게스트는 /guest/grade, 정답은 서버에만 있다). */
+export interface Graded {
+  correct: boolean;
+  explanation: string;
+  ruleVersion: number;
+}
 
 export interface SubmitInput {
   clientAttemptId: string;
-  lesson: Lesson;
+  lesson: LessonRef;
   choice: number;
   now: Date;
+  /** 채점 요청. 같은 시도를 이미 기록했으면 부르지 않는다. */
+  grade: () => Promise<Graded>;
 }
 
 export interface SubmitResult {
@@ -27,7 +40,7 @@ export interface SubmitResult {
 
 async function upsertProgress(
   store: GuestStore,
-  lesson: Lesson,
+  lesson: LessonRef,
   status: ProgressRecord['status'],
   now: Date,
 ): Promise<void> {
@@ -45,43 +58,44 @@ async function upsertProgress(
 }
 
 /** 강의를 재생하기 시작함. */
-export function markStarted(store: GuestStore, lesson: Lesson, now: Date): Promise<void> {
+export function markStarted(store: GuestStore, lesson: LessonRef, now: Date): Promise<void> {
   return store.transaction(() => upsertProgress(store, lesson, 'started', now));
 }
 
-/**
- * 퀴즈 답 하나를 채점하고 시도·진도·복습을 한 트랜잭션으로 기록한다.
- * 같은 clientAttemptId·같은 답은 처음 결과를 돌려주고, 다른 답은 AttemptConflictError.
- */
-export function submitAnswer(store: GuestStore, input: SubmitInput): Promise<SubmitResult> {
-  const { clientAttemptId, lesson, choice, now } = input;
-  return store.transaction(async () => {
-    const prev = await store.getAttempt(clientAttemptId);
-    if (prev) {
-      if (
-        prev.choice !== choice ||
-        prev.lessonId !== lesson.id ||
-        prev.version !== lesson.version
-      ) {
-        throw new AttemptConflictError(`이미 다른 답으로 제출한 시도입니다: ${clientAttemptId}`);
-      }
-      return {
-        correct: prev.correct,
-        explanation: prev.explanation,
-        review: (await store.getReview(conceptKey(lesson))) ?? null,
-      };
-    }
+async function replay(
+  store: GuestStore,
+  prev: AttemptRecord,
+  input: Pick<SubmitInput, 'clientAttemptId' | 'lesson' | 'choice'>,
+): Promise<SubmitResult> {
+  const { lesson, choice } = input;
+  if (prev.choice !== choice || prev.lessonId !== lesson.id || prev.version !== lesson.version) {
+    throw new AttemptConflictError(`이미 다른 답으로 제출한 시도입니다: ${input.clientAttemptId}`);
+  }
+  return {
+    correct: prev.correct,
+    explanation: prev.explanation,
+    review: (await store.getReview(conceptKey(lesson))) ?? null,
+  };
+}
 
-    const result = grade(
-      {
-        questionId: lessonKey(lesson),
-        version: lesson.version,
-        ruleVersion: QUIZ_RULE_VERSION,
-        answerSpec: { type: 'choice', answer: lesson.quiz.answer },
-        explanation: lesson.quiz.explanation,
-      },
-      { type: 'choice', index: choice },
-    );
+/**
+ * 퀴즈 답 하나를 서버에서 채점받고, 시도·진도·복습을 한 트랜잭션으로 기록한다.
+ * 같은 clientAttemptId·같은 답은 처음 결과를 돌려주고(다시 채점하지 않음), 다른 답은 AttemptConflictError.
+ * 채점은 네트워크라 IndexedDB 트랜잭션 밖에서 하고, 기록할 때 한 번 더 중복을 확인한다.
+ */
+export async function submitAnswer(store: GuestStore, input: SubmitInput): Promise<SubmitResult> {
+  const { clientAttemptId, lesson, choice, now } = input;
+  if (!Number.isInteger(choice) || choice < 0 || choice > 3) {
+    throw new RangeError('보기 번호는 0~3이어야 합니다');
+  }
+  const prev = await store.getAttempt(clientAttemptId);
+  if (prev) return replay(store, prev, input);
+
+  const result = await input.grade();
+
+  return store.transaction(async () => {
+    const raced = await store.getAttempt(clientAttemptId);
+    if (raced) return replay(store, raced, input);
 
     await store.addAttempt({
       clientAttemptId,
@@ -94,7 +108,7 @@ export function submitAnswer(store: GuestStore, input: SubmitInput): Promise<Sub
       at: now.toISOString(),
     } satisfies AttemptRecord);
 
-    if (result.correct) await upsertProgress(store, lesson, 'completed', now);
+    await upsertProgress(store, lesson, result.correct ? 'completed' : 'started', now);
 
     const key = conceptKey(lesson);
     const prevReview = await store.getReview(key);

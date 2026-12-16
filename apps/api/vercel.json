@@ -8,6 +8,6 @@
   },
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../packages ../../package.json ../../pnpm-lock.yaml ../../pnpm-workspace.yaml ../../turbo.json ../../tsconfig.base.json",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "cd ../.. && pnpm turbo run build --filter=@chordnori/api",
+  "buildCommand": "cd ../.. && pnpm --filter @chordnori/api exec prisma migrate deploy && pnpm turbo run build --filter=@chordnori/api",
   "regions": ["sin1"]
 }
