@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "id": "c-major-first-inversion",
+  "title": "1전위: C 메이저",
+  "chapter": 3,
+  "topic": {
+    "kind": "inversion",
+    "root": 0,
+    "quality": "Major",
+    "inversion": 1
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C Major 1전위의 맨 아래 음은 무엇일까요?",
+      "notes": [
+        64
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "전위는 아래 음을 한 옥타브 올려 3음이 맨 아래에 오게 합니다.",
+      "notes": [
+        64,
+        67
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "아래부터 E · G · C, 맨 위 음은 C입니다.",
+      "notes": [
+        64,
+        67,
+        72
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 음을 함께 울려 들어보세요.",
+      "notes": [
+        64,
+        67,
+        72
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C Major 1전위 = 아래부터 E · G · C. 이제 퀴즈로 확인해요.",
+      "notes": [
+        64,
+        67,
+        72
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C Major 1전위의 최저음은?",
+      "options": [
+        "A",
+        "C",
+        "G",
+        "E"
+      ],
+      "answer": 3,
+      "explanation": "1전위는 3음 E가 맨 아래에 오는 형태입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "C Major 1전위의 최저음을 고르세요.",
+      "answer": 4,
+      "explanation": "1전위는 3음 E가 맨 아래입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "C Major 1전위의 맨 위 음은 E다.",
+      "answer": false,
+      "explanation": "아래부터 E · G · C이므로 맨 위는 C입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "C Major의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        4,
+        7
+      ],
+      "explanation": "전위해도 구성음은 C · E · G로 같습니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "최저음이 E인 C Major는?",
+      "options": [
+        "1전위",
+        "2전위",
+        "3전위",
+        "기본형"
+      ],
+      "answer": 0,
+      "explanation": "E는 3음이므로 1전위입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

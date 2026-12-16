@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "id": "c-major-7",
+  "title": "C 메이저 7 코드",
+  "chapter": 4,
+  "topic": {
+    "kind": "chord",
+    "root": 0,
+    "quality": "Maj7"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "CMaj7 코드의 구성음은 무엇일까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음 C에 0 · 4 · 7 · 11반음 공식을 적용합니다.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C · E · G · B를 건반에서 확인하세요.",
+      "notes": [
+        60,
+        64,
+        67,
+        71
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "네 음을 함께 울려 코드의 소리를 들어보세요.",
+      "notes": [
+        60,
+        64,
+        67,
+        71
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: CMaj7 = C · E · G · B. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        64,
+        67,
+        71
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "CMaj7의 구성음은?",
+      "options": [
+        "C · E♭ · G · B♭",
+        "C · E♭ · G♭ · B♭",
+        "C · E · G · B♭",
+        "C · E · G · B"
+      ],
+      "answer": 3,
+      "explanation": "반음 공식 0, 4, 7, 11에 따라 C · E · G · B입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "건반에서 CMaj7의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        4,
+        7,
+        11
+      ],
+      "explanation": "CMaj7 = C · E · G · B"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "CMaj7의 3음은 E다.",
+      "answer": true,
+      "explanation": "CMaj7의 3음은 E입니다 (근음에서 반음 4개)."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "메이저 7(Maj7) 코드의 반음 공식은?",
+      "options": [
+        "0, 4, 7, 10",
+        "0, 3, 6, 10",
+        "0, 4, 7, 11",
+        "0, 3, 7, 10"
+      ],
+      "answer": 2,
+      "explanation": "Maj7은 근음에서 0, 4, 7, 11반음입니다."
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "CMaj7 1전위의 최저음을 고르세요.",
+      "answer": 4,
+      "explanation": "1전위는 3음 E가 맨 아래에 옵니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

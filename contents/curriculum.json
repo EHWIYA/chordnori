@@ -1,0 +1,300 @@
+[
+  {
+    "id": "white-keys",
+    "title": "음이름과 건반",
+    "chapter": 0,
+    "topic": {
+      "kind": "naturals"
+    }
+  },
+  {
+    "id": "half-whole-step",
+    "title": "반음과 온음",
+    "chapter": 0,
+    "topic": {
+      "kind": "interval",
+      "root": 4,
+      "semitones": 1
+    }
+  },
+  {
+    "id": "major-third",
+    "title": "음정: 장3도",
+    "chapter": 0,
+    "topic": {
+      "kind": "interval",
+      "root": 0,
+      "semitones": 4
+    }
+  },
+  {
+    "id": "c-major-scale",
+    "title": "C 메이저 스케일",
+    "chapter": 0,
+    "topic": {
+      "kind": "scale",
+      "root": 0,
+      "mode": "major"
+    }
+  },
+  {
+    "id": "a-minor-scale",
+    "title": "A 내추럴 마이너 스케일",
+    "chapter": 0,
+    "topic": {
+      "kind": "scale",
+      "root": 9,
+      "mode": "minor"
+    }
+  },
+  {
+    "id": "g-major-tones",
+    "title": "근음과 구성음: G 메이저",
+    "chapter": 1,
+    "topic": {
+      "kind": "chord",
+      "root": 7,
+      "quality": "Major"
+    }
+  },
+  {
+    "id": "c-major",
+    "title": "C 메이저 코드",
+    "chapter": 1,
+    "topic": {
+      "kind": "chord",
+      "root": 0,
+      "quality": "Major"
+    }
+  },
+  {
+    "id": "a-minor",
+    "title": "A 마이너 코드",
+    "chapter": 1,
+    "topic": {
+      "kind": "chord",
+      "root": 9,
+      "quality": "Minor"
+    }
+  },
+  {
+    "id": "b-diminished",
+    "title": "B 디미니쉬 코드",
+    "chapter": 1,
+    "topic": {
+      "kind": "chord",
+      "root": 11,
+      "quality": "dim"
+    }
+  },
+  {
+    "id": "c-augmented",
+    "title": "C 어그먼트 코드",
+    "chapter": 1,
+    "topic": {
+      "kind": "chord",
+      "root": 0,
+      "quality": "aug"
+    }
+  },
+  {
+    "id": "circle-c-up",
+    "title": "5도권 상행: C에서 출발",
+    "chapter": 2,
+    "topic": {
+      "kind": "circle",
+      "root": 0,
+      "dir": 1
+    }
+  },
+  {
+    "id": "circle-c-down",
+    "title": "5도권 하행: C에서 출발",
+    "chapter": 2,
+    "topic": {
+      "kind": "circle",
+      "root": 0,
+      "dir": -1
+    }
+  },
+  {
+    "id": "d-major-key-signature",
+    "title": "조성과 조표: D 메이저",
+    "chapter": 2,
+    "topic": {
+      "kind": "keysig",
+      "root": 2
+    }
+  },
+  {
+    "id": "relative-keys",
+    "title": "관계조: C 메이저와 A 마이너",
+    "chapter": 2,
+    "topic": {
+      "kind": "relative",
+      "root": 0
+    }
+  },
+  {
+    "id": "diatonic-chords",
+    "title": "다이어토닉 코드: C 메이저",
+    "chapter": 2,
+    "topic": {
+      "kind": "diatonic",
+      "root": 0
+    }
+  },
+  {
+    "id": "c-major-root-position",
+    "title": "기본형: C 메이저",
+    "chapter": 3,
+    "topic": {
+      "kind": "inversion",
+      "root": 0,
+      "quality": "Major",
+      "inversion": 0
+    }
+  },
+  {
+    "id": "c-major-first-inversion",
+    "title": "1전위: C 메이저",
+    "chapter": 3,
+    "topic": {
+      "kind": "inversion",
+      "root": 0,
+      "quality": "Major",
+      "inversion": 1
+    }
+  },
+  {
+    "id": "c-major-second-inversion",
+    "title": "2전위: C 메이저",
+    "chapter": 3,
+    "topic": {
+      "kind": "inversion",
+      "root": 0,
+      "quality": "Major",
+      "inversion": 2
+    }
+  },
+  {
+    "id": "f-major-top-root",
+    "title": "탑루트: 근음을 맨 위에 (F 메이저)",
+    "chapter": 3,
+    "topic": {
+      "kind": "inversion",
+      "root": 5,
+      "quality": "Major",
+      "inversion": 1
+    }
+  },
+  {
+    "id": "voice-leading-i-iv",
+    "title": "보이스 리딩: C → F",
+    "chapter": 3,
+    "topic": {
+      "kind": "voicelead",
+      "root": 0
+    }
+  },
+  {
+    "id": "c-major-7",
+    "title": "C 메이저 7 코드",
+    "chapter": 4,
+    "topic": {
+      "kind": "chord",
+      "root": 0,
+      "quality": "Maj7"
+    }
+  },
+  {
+    "id": "d-minor-7",
+    "title": "D 마이너 7 코드",
+    "chapter": 4,
+    "topic": {
+      "kind": "chord",
+      "root": 2,
+      "quality": "m7"
+    }
+  },
+  {
+    "id": "g-dominant-7",
+    "title": "G 도미넌트 7 코드",
+    "chapter": 4,
+    "topic": {
+      "kind": "chord",
+      "root": 7,
+      "quality": "7"
+    }
+  },
+  {
+    "id": "b-half-diminished-7",
+    "title": "B 하프 디미니쉬 7 코드",
+    "chapter": 4,
+    "topic": {
+      "kind": "chord",
+      "root": 11,
+      "quality": "m7♭5"
+    }
+  },
+  {
+    "id": "g7-guide-tones",
+    "title": "3음과 7음: G7 가이드 톤",
+    "chapter": 4,
+    "topic": {
+      "kind": "guidetones",
+      "root": 7,
+      "quality": "7"
+    }
+  },
+  {
+    "id": "tonic",
+    "title": "토닉: C 메이저의 I",
+    "chapter": 5,
+    "topic": {
+      "kind": "function",
+      "root": 0,
+      "degree": 1
+    }
+  },
+  {
+    "id": "subdominant",
+    "title": "서브도미넌트: C 메이저의 IV",
+    "chapter": 5,
+    "topic": {
+      "kind": "function",
+      "root": 0,
+      "degree": 4
+    }
+  },
+  {
+    "id": "dominant",
+    "title": "도미넌트: C 메이저의 V",
+    "chapter": 5,
+    "topic": {
+      "kind": "function",
+      "root": 0,
+      "degree": 5
+    }
+  },
+  {
+    "id": "ii-v-i",
+    "title": "ii–V–I 진행",
+    "chapter": 5,
+    "topic": {
+      "kind": "progression",
+      "root": 0,
+      "degrees": [2, 5, 1]
+    }
+  },
+  {
+    "id": "descending-fifths",
+    "title": "하행 5도 진행: vi–ii–V–I",
+    "chapter": 5,
+    "topic": {
+      "kind": "progression",
+      "root": 0,
+      "degrees": [6, 2, 5, 1]
+    }
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "id": "f-major-top-root",
+  "title": "탑루트: 근음을 맨 위에 (F 메이저)",
+  "chapter": 3,
+  "topic": {
+    "kind": "inversion",
+    "root": 5,
+    "quality": "Major",
+    "inversion": 1
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "F Major 1전위의 맨 아래 음은 무엇일까요?",
+      "notes": [
+        69
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "전위는 아래 음을 한 옥타브 올려 3음이 맨 아래에 오게 합니다.",
+      "notes": [
+        69,
+        72
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "아래부터 A · C · F, 맨 위 음은 F입니다.",
+      "notes": [
+        69,
+        72,
+        77
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 음을 함께 울려 들어보세요.",
+      "notes": [
+        69,
+        72,
+        77
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: F Major 1전위 = 아래부터 A · C · F. 이제 퀴즈로 확인해요.",
+      "notes": [
+        69,
+        72,
+        77
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "F Major 1전위의 최저음은?",
+      "options": [
+        "A",
+        "F",
+        "C",
+        "D"
+      ],
+      "answer": 0,
+      "explanation": "1전위는 3음 A가 맨 아래에 오는 형태입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "F Major 1전위의 최저음을 고르세요.",
+      "answer": 9,
+      "explanation": "1전위는 3음 A가 맨 아래입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "F Major 1전위의 맨 위 음은 A다.",
+      "answer": false,
+      "explanation": "아래부터 A · C · F이므로 맨 위는 F입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "F Major의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        5,
+        9
+      ],
+      "explanation": "전위해도 구성음은 F · A · C로 같습니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "최저음이 A인 F Major는?",
+      "options": [
+        "기본형",
+        "2전위",
+        "3전위",
+        "1전위"
+      ],
+      "answer": 3,
+      "explanation": "A는 3음이므로 1전위입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

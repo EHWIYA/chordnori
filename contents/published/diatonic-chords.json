@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "id": "diatonic-chords",
+  "title": "다이어토닉 코드: C 메이저",
+  "chapter": 2,
+  "topic": {
+    "kind": "diatonic",
+    "root": 0
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C 메이저 음계의 각 음 위에 3화음을 쌓으면 어떤 코드가 될까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "음계 음만 써서 한 칸씩 건너 쌓으면 메이저·마이너·디미니쉬가 정해진 순서로 나옵니다.",
+      "notes": [
+        60,
+        62
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "I C · ii Dm · iii Em · IV F · V G · vi Am · vii° Bdim",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "일곱 근음을 차례로 들어보세요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: I·IV·V는 메이저, ii·iii·vi는 마이너, vii°는 디미니쉬. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저의 ii 코드는?",
+      "options": [
+        "Am",
+        "F",
+        "D",
+        "Dm"
+      ],
+      "answer": 3,
+      "explanation": "ii는 2번째 음 D 위의 마이너 코드 Dm입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "C 메이저의 V 코드(G) 구성음을 모두 고르세요.",
+      "answer": [
+        2,
+        7,
+        11
+      ],
+      "explanation": "G = G · B · D"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "메이저 조의 vi 코드는 마이너다.",
+      "answer": true,
+      "explanation": "I·IV·V는 메이저, ii·iii·vi는 마이너입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "메이저 조에서 디미니쉬 코드는?",
+      "options": [
+        "vi",
+        "IV",
+        "vii°",
+        "iii"
+      ],
+      "answer": 2,
+      "explanation": "7번째 음 위 코드만 디미니쉬입니다."
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "C 메이저의 IV 코드 근음을 고르세요.",
+      "answer": 5,
+      "explanation": "IV는 4번째 음 F입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "circle-c-down",
+  "title": "5도권 하행: C에서 출발",
+  "chapter": 2,
+  "topic": {
+    "kind": "circle",
+    "root": 0,
+    "dir": -1
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C에서 완전5도 하행하면 어느 조성으로 이동할까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "완전5도 하행은 −7반음 이동입니다.",
+      "notes": [
+        60,
+        65
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C → F → B♭ 순서로 5도권을 따라가 보세요.",
+      "notes": [
+        60,
+        65,
+        70
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 근음의 움직임을 들어보세요.",
+      "notes": [
+        60,
+        65,
+        70
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C → F → B♭. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        65,
+        70
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C에서 완전5도 하행하면?",
+      "options": [
+        "D",
+        "D♭",
+        "F",
+        "G"
+      ],
+      "answer": 2,
+      "explanation": "−7반음 이동하므로 F입니다."
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "C에서 완전5도 하행을 두 번 하면?",
+      "options": [
+        "B♭",
+        "G",
+        "E♭",
+        "F"
+      ],
+      "answer": 0,
+      "explanation": "C → F → B♭ 순서이므로 B♭입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "5도권 하행은 −4반음 이동이다.",
+      "answer": false,
+      "explanation": "완전5도는 반음 7개입니다. 하행은 −7반음입니다."
+    },
+    {
+      "id": "q4",
+      "type": "bass",
+      "prompt": "C에서 완전5도 하행한 조의 으뜸음을 고르세요.",
+      "answer": 5,
+      "explanation": "C → F입니다."
+    },
+    {
+      "id": "q5",
+      "type": "pitch-set",
+      "prompt": "C → F → B♭ 세 음을 모두 고르세요.",
+      "answer": [
+        0,
+        5,
+        10
+      ],
+      "explanation": "5도권 하행 세 근음입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

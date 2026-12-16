@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "id": "g-dominant-7",
+  "title": "G 도미넌트 7 코드",
+  "chapter": 4,
+  "topic": {
+    "kind": "chord",
+    "root": 7,
+    "quality": "7"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "G7 코드의 구성음은 무엇일까요?",
+      "notes": [
+        67
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음 G에 0 · 4 · 7 · 10반음 공식을 적용합니다.",
+      "notes": [
+        67,
+        71
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "G · B · D · F를 건반에서 확인하세요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "네 음을 함께 울려 코드의 소리를 들어보세요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: G7 = G · B · D · F. 이제 퀴즈로 확인해요.",
+      "notes": [
+        67,
+        71,
+        74,
+        77
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "G7의 구성음은?",
+      "options": [
+        "G · B · D · F",
+        "G · B · D · F♯",
+        "G · B♭ · D · F",
+        "G · B♭ · D♭ · F"
+      ],
+      "answer": 0,
+      "explanation": "반음 공식 0, 4, 7, 10에 따라 G · B · D · F입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "건반에서 G7의 구성음을 모두 고르세요.",
+      "answer": [
+        2,
+        5,
+        7,
+        11
+      ],
+      "explanation": "G7 = G · B · D · F"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "G7의 3음은 B♭이다.",
+      "answer": false,
+      "explanation": "G7의 3음은 B입니다 (근음에서 반음 4개)."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "도미넌트 7(7) 코드의 반음 공식은?",
+      "options": [
+        "0, 3, 7, 10",
+        "0, 4, 7, 11",
+        "0, 3, 6, 10",
+        "0, 4, 7, 10"
+      ],
+      "answer": 3,
+      "explanation": "7은 근음에서 0, 4, 7, 10반음입니다."
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "G7 1전위의 최저음을 고르세요.",
+      "answer": 11,
+      "explanation": "1전위는 3음 B가 맨 아래에 옵니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

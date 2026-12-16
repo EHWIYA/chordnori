@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "id": "a-minor-scale",
+  "title": "A 내추럴 마이너 스케일",
+  "chapter": 0,
+  "topic": {
+    "kind": "scale",
+    "root": 9,
+    "mode": "minor"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "A 내추럴 마이너 스케일은 어떤 음으로 이루어질까요?",
+      "notes": [
+        69
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "온 반 온 온 반 온 온 간격으로 일곱 음을 쌓습니다.",
+      "notes": [
+        69,
+        71
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "A · B · C · D · E · F · G를 건반에서 확인하세요.",
+      "notes": [
+        69,
+        71,
+        72,
+        74,
+        76,
+        77,
+        79
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "으뜸음부터 차례로 들어보세요.",
+      "notes": [
+        69,
+        71,
+        72,
+        74,
+        76,
+        77,
+        79
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: A 내추럴 마이너 스케일 = A · B · C · D · E · F · G. 이제 퀴즈로 확인해요.",
+      "notes": [
+        69,
+        71,
+        72,
+        74,
+        76,
+        77,
+        79
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "A 내추럴 마이너 스케일의 3번째 음은?",
+      "options": [
+        "E",
+        "B",
+        "C♯",
+        "C"
+      ],
+      "answer": 3,
+      "explanation": "온 반 온 온 반 온 온 간격에 따라 3번째 음은 C입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "A 내추럴 마이너 스케일의 음을 모두 고르세요.",
+      "answer": [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "explanation": "A 내추럴 마이너 스케일 = A · B · C · D · E · F · G"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "A 내추럴 마이너 스케일에서 2번째와 3번째 음 사이는 반음이다.",
+      "answer": true,
+      "explanation": "간격은 온 반 온 온 반 온 온입니다. 반음은 2–3번째, 5–6번째 사이에 있습니다."
+    },
+    {
+      "id": "q4",
+      "type": "bass",
+      "prompt": "A 내추럴 마이너 스케일의 으뜸음(첫 음)을 고르세요.",
+      "answer": 9,
+      "explanation": "A 내추럴 마이너 스케일의 으뜸음은 A입니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "A 내추럴 마이너 스케일과 같은 음을 쓰는 장조는?",
+      "options": [
+        "E 메이저",
+        "C 메이저",
+        "A 메이저",
+        "D 메이저"
+      ],
+      "answer": 1,
+      "explanation": "나란한조는 조표가 같아 같은 음을 씁니다: A 마이너 ↔ C 메이저."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "id": "c-major-second-inversion",
+  "title": "2전위: C 메이저",
+  "chapter": 3,
+  "topic": {
+    "kind": "inversion",
+    "root": 0,
+    "quality": "Major",
+    "inversion": 2
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C Major 2전위의 맨 아래 음은 무엇일까요?",
+      "notes": [
+        67
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "전위는 아래 음을 한 옥타브 올려 5음이 맨 아래에 오게 합니다.",
+      "notes": [
+        67,
+        72
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "아래부터 G · C · E, 맨 위 음은 E입니다.",
+      "notes": [
+        67,
+        72,
+        76
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 음을 함께 울려 들어보세요.",
+      "notes": [
+        67,
+        72,
+        76
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C Major 2전위 = 아래부터 G · C · E. 이제 퀴즈로 확인해요.",
+      "notes": [
+        67,
+        72,
+        76
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C Major 2전위의 최저음은?",
+      "options": [
+        "E",
+        "C♯",
+        "G",
+        "C"
+      ],
+      "answer": 2,
+      "explanation": "2전위는 5음 G가 맨 아래에 오는 형태입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "C Major 2전위의 최저음을 고르세요.",
+      "answer": 7,
+      "explanation": "2전위는 5음 G가 맨 아래입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "C Major 2전위의 맨 위 음은 E다.",
+      "answer": true,
+      "explanation": "아래부터 G · C · E이므로 맨 위는 E입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "C Major의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        4,
+        7
+      ],
+      "explanation": "전위해도 구성음은 C · E · G로 같습니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "최저음이 G인 C Major는?",
+      "options": [
+        "2전위",
+        "1전위",
+        "3전위",
+        "기본형"
+      ],
+      "answer": 0,
+      "explanation": "G는 5음이므로 2전위입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

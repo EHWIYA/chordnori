@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "id": "major-third",
+  "title": "음정: 장3도",
+  "chapter": 0,
+  "topic": {
+    "kind": "interval",
+    "root": 0,
+    "semitones": 4
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C에서 E까지는 얼마나 떨어져 있을까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "바로 옆 건반까지가 반음, 반음 두 개가 온음입니다.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C에서 반음 4개를 올라가면 E입니다.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "두 음을 차례로 들어보세요.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C–E는 반음 4개, 장3도. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        64
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C–E의 음정은?",
+      "options": [
+        "단3도",
+        "장2도",
+        "장3도",
+        "증4도"
+      ],
+      "answer": 2,
+      "explanation": "C에서 E까지 반음 4개이므로 장3도입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "C에서 반음 4개 위의 음을 고르세요.",
+      "answer": 4,
+      "explanation": "C에서 반음 4개 위는 E입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "장3도는 반음 4개다.",
+      "answer": true,
+      "explanation": "장3도는 반음 4개입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "C에서 장3도 위의 음은?",
+      "options": [
+        "D",
+        "E♭",
+        "F♯",
+        "E"
+      ],
+      "answer": 3,
+      "explanation": "C에서 반음 4개를 올라가면 E입니다."
+    },
+    {
+      "id": "q5",
+      "type": "pitch-set",
+      "prompt": "C와 E 두 음을 고르세요.",
+      "answer": [
+        0,
+        4
+      ],
+      "explanation": "C와 E는 장3도 관계입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "relative-keys",
+  "title": "관계조: C 메이저와 A 마이너",
+  "chapter": 2,
+  "topic": {
+    "kind": "relative",
+    "root": 0
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C 메이저와 조표가 같은 단조는 무엇일까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "메이저 으뜸음에서 단3도(반음 3개) 내려가면 나란한 단조의 으뜸음입니다.",
+      "notes": [
+        60,
+        69
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 메이저와 A 마이너는 같은 음을 씁니다.",
+      "notes": [
+        60,
+        69
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "두 으뜸음을 들어보세요.",
+      "notes": [
+        60,
+        69
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C 메이저 ↔ A 마이너. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        69
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저의 나란한조는?",
+      "options": [
+        "E 마이너",
+        "C 마이너",
+        "A 마이너",
+        "D 마이너"
+      ],
+      "answer": 2,
+      "explanation": "C에서 단3도 아래 A가 나란한 단조의 으뜸음입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "C 메이저의 나란한 단조 으뜸음을 고르세요.",
+      "answer": 9,
+      "explanation": "A 마이너입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "나란한조는 으뜸음이 같다.",
+      "answer": false,
+      "explanation": "나란한조는 조표가 같고 으뜸음이 다릅니다. 으뜸음이 같은 것은 같은으뜸음조입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "A 마이너의 나란한 장조는?",
+      "options": [
+        "D 메이저",
+        "C 메이저",
+        "E 메이저",
+        "A 메이저"
+      ],
+      "answer": 1,
+      "explanation": "단조 으뜸음에서 단3도 위 C가 나란한 장조입니다."
+    },
+    {
+      "id": "q5",
+      "type": "pitch-set",
+      "prompt": "A 내추럴 마이너 음계의 음을 모두 고르세요.",
+      "answer": [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "explanation": "C 메이저와 같은 일곱 음입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

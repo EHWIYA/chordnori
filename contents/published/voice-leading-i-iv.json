@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "voice-leading-i-iv",
+  "title": "보이스 리딩: C → F",
+  "chapter": 3,
+  "topic": {
+    "kind": "voicelead",
+    "root": 0
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C 코드에서 F 코드로 갈 때 손을 얼마나 움직여야 할까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "두 코드에 함께 있는 음 C는 그대로 둡니다.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 코드 C · E · G에서 시작합니다.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "E → F, G → A로 가장 가깝게 움직입니다.",
+      "notes": [
+        60,
+        65,
+        69
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 공통음은 남기고 나머지는 가까운 음으로. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        65,
+        69
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C → F 코드의 공통음은?",
+      "options": [
+        "C",
+        "F",
+        "E",
+        "A"
+      ],
+      "answer": 0,
+      "explanation": "C 코드와 F 코드에 모두 있는 음은 C입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "F 코드를 C가 맨 아래에 오도록 칠 때 최저음을 고르세요.",
+      "answer": 0,
+      "explanation": "공통음 C를 맨 아래에 둡니다 (2전위)."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "보이스 리딩은 모든 음을 같은 방향으로 크게 옮긴다.",
+      "answer": false,
+      "explanation": "공통음은 두고 나머지 음은 가장 가까운 음으로 움직입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "F 메이저 코드의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        5,
+        9
+      ],
+      "explanation": "F = F · A · C"
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "E에서 가장 가깝게 움직여 F 코드에 들어가는 음은?",
+      "options": [
+        "D",
+        "F",
+        "B",
+        "G"
+      ],
+      "answer": 1,
+      "explanation": "E → F는 반음 하나입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

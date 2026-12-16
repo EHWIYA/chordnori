@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "tonic",
+  "title": "토닉: C 메이저의 I",
+  "chapter": 5,
+  "topic": {
+    "kind": "function",
+    "root": 0,
+    "degree": 1
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "조성의 중심, 가장 안정된 코드는 무엇일까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "으뜸음 위에 쌓은 I 코드를 토닉이라고 합니다.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 메이저의 토닉은 C (C · E · G)입니다.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "돌아와 쉬는 느낌을 들어보세요.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 토닉 = I = C. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저의 토닉 코드는?",
+      "options": [
+        "C",
+        "Am",
+        "G",
+        "Dm"
+      ],
+      "answer": 0,
+      "explanation": "토닉은 I, C 메이저에서는 C입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "C 코드의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        4,
+        7
+      ],
+      "explanation": "C = C · E · G"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "토닉은 가장 불안정한 기능이다.",
+      "answer": false,
+      "explanation": "토닉(I)은 조성의 중심이라 가장 안정된 기능입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "토닉을 로마 숫자로 쓰면?",
+      "options": [
+        "ii",
+        "I",
+        "V",
+        "IV"
+      ],
+      "answer": 1,
+      "explanation": "토닉 = I"
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "C의 근음을 고르세요.",
+      "answer": 0,
+      "explanation": "C의 근음은 C입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}
