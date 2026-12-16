@@ -168,7 +168,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
     const { PrismaService } = await import('./prisma.service.js');
     const { importLessons } = await import('./content/importer.js');
     const { hashPassword } = await import('./password.js');
-    const { createApp } = await import('./app.js');
+    const { createApp } = await import('./create-app.js');
     const { Clock } = await import('./common/clock.js');
     prisma = new PrismaService();
     await prisma.$executeRawUnsafe(

@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, LogLevel } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
@@ -11,11 +11,12 @@ import type { AppConfig } from './config.js';
 
 export const API_PREFIX = 'api/v1';
 
+/** 로그 단계: 테스트는 오류만. */
+export const logLevels = (): LogLevel[] =>
+  process.env.NODE_ENV === 'test' ? ['error'] : ['log', 'warn', 'error'];
+
 /** 앱 구성 (main·테스트 공용). 설정은 만들 때의 process.env를 읽는다. */
-export async function createApp(): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule, {
-    logger: process.env.NODE_ENV === 'test' ? ['error'] : ['log', 'warn', 'error'],
-  });
+export function configureApp(app: INestApplication): INestApplication {
   const config = app.get<AppConfig>(APP_CONFIG);
   const http = app.getHttpAdapter().getInstance() as {
     disable(name: string): void;
@@ -35,13 +36,13 @@ export async function createApp(): Promise<INestApplication> {
     allowedHeaders: ['Content-Type', 'Authorization', 'x-chordnori-csrf', 'x-chordnori-client'],
     exposedHeaders: ['X-Request-Id', 'Retry-After'],
   });
-  const doc = new DocumentBuilder()
-    .setTitle('Chordnori API')
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, doc));
+  SwaggerModule.setup('docs', app, () => openApiDocument(app));
   return app;
+}
+
+/** 테스트·도구용: 앱을 만들고 구성한다 (listen은 부르는 쪽이). */
+export async function createApp(): Promise<INestApplication> {
+  return configureApp(await NestFactory.create(AppModule, { logger: logLevels() }));
 }
 
 /** OpenAPI 문서 (계약 검사용). */
