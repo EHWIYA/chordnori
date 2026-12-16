@@ -28,10 +28,10 @@ export default defineConfig({
     timezoneId: 'Asia/Seoul',
   },
   projects: [
-    { name: 'desktop', testMatch: /(guest|member)-flow/u, use: desktop },
+    { name: 'desktop', testMatch: /(guest|member)-flow|a11y/u, use: desktop },
     {
       name: 'mobile',
-      testMatch: /(guest|member)-flow/u,
+      testMatch: /(guest|member)-flow|a11y/u,
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
     },
     // 강의 목록을 바꾸므로 Learn 흐름이 끝난 뒤에 돈다
@@ -50,6 +50,7 @@ export default defineConfig({
         JWT_SECRET: 'e2e-only-secret-0123456789abcdef0123456789',
         COOKIE_SECURE: 'false',
         AUTH_RATE_LIMIT: '1000',
+        GRADE_RATE_LIMIT: '1000',
         NODE_ENV: 'test',
       },
     },

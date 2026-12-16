@@ -231,3 +231,24 @@ describe('grade(questionVersion, answer)', () => {
     expect(grade(gq, { type: 'choice', index: (answer + 1) % 4 }).correct).toBe(false);
   });
 });
+
+describe('grade: OX', () => {
+  const ox = (answer: boolean) => ({
+    questionId: 'q-ox',
+    version: 1,
+    ruleVersion: QUIZ_RULE_VERSION,
+    answerSpec: { type: 'ox' as const, answer },
+    explanation: '해설',
+  });
+
+  it('참·거짓을 비교한다', () => {
+    expect(grade(ox(true), { type: 'ox', value: true }).correct).toBe(true);
+    expect(grade(ox(true), { type: 'ox', value: false }).correct).toBe(false);
+    expect(grade(ox(false), { type: 'ox', value: false }).correct).toBe(true);
+  });
+
+  it('불리언이 아니거나 형식이 다르면 InvalidAnswerError', () => {
+    expect(() => grade(ox(true), { type: 'ox', value: 'O' })).toThrow(InvalidAnswerError);
+    expect(() => grade(ox(true), { type: 'choice', index: 0 })).toThrow(InvalidAnswerError);
+  });
+});

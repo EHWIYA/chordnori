@@ -1,6 +1,11 @@
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
-import type { AttemptRecord, GuestStore, ProgressRecord, ReviewRecord } from './store.js';
+import type {
+  AttemptRecord,
+  GuestStore,
+  ProgressRecord,
+  ReviewRecord,
+} from '@chordnori/guest-model';
 
 /** 게스트 IndexedDB. 스키마를 바꾸면 version을 올리고 upgrade를 쓴다. */
 class GuestDb extends Dexie {
@@ -15,6 +20,25 @@ class GuestDb extends Dexie {
       progress: '&lessonKey, updatedAt',
       reviews: '&conceptKey, dueAt',
     });
+    // 2: 강의마다 여러 문제 — 시도에 문제 ID와 답(JSON)을 남긴다. 1의 보기 번호는 객관식 답으로 옮긴다.
+    this.version(2)
+      .stores({
+        attempts: '&clientAttemptId, at, [lessonId+version]',
+        progress: '&lessonKey, updatedAt',
+        reviews: '&conceptKey, dueAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('attempts')
+          .toCollection()
+          .modify((a: Record<string, unknown>) => {
+            if (a.answer === undefined) {
+              a.answer = { type: 'choice', index: a.choice };
+              a.questionId = '';
+              delete a.choice;
+            }
+          }),
+      );
   }
 }
 
@@ -44,6 +68,10 @@ export class DexieStore implements GuestStore {
       this.db.attempts.filter((a) => a.correct).count(),
     ]);
     return { total, correct };
+  }
+  async correctQuestionIds(lessonId: string, version: number) {
+    const rows = await this.db.attempts.where({ lessonId, version }).toArray();
+    return [...new Set(rows.filter((a) => a.correct && a.questionId).map((a) => a.questionId))];
   }
   getProgress(key: string) {
     return this.db.progress.get(key);

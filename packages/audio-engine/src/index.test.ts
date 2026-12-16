@@ -6,6 +6,7 @@ import {
   clampVolume,
   midiToFrequency,
   midiToToneName,
+  playbackEvents,
   stepEvents,
 } from './index.js';
 
@@ -56,6 +57,8 @@ describe('노트 이벤트', () => {
   it('숏츠 구간: 건반 강의는 코드, 5도권 강의는 근음을 차례로', () => {
     expect(stepEvents('piano', [60, 64, 67]).map((x) => x.time)).toEqual([0, 0, 0]);
     expect(stepEvents('circle', [60, 67, 62]).map((x) => x.time)).toEqual([0, 0.33, 0.66]);
+    expect(playbackEvents('chord', [60, 64, 67]).map((x) => x.time)).toEqual([0, 0, 0]);
+    expect(playbackEvents('arpeggio', [60, 62, 64]).map((x) => x.time)).toEqual([0, 0.33, 0.66]);
   });
 
   it('볼륨은 0~1로 자른다', () => {

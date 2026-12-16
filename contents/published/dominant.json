@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "dominant",
+  "title": "도미넌트: C 메이저의 V",
+  "chapter": 5,
+  "topic": {
+    "kind": "function",
+    "root": 0,
+    "degree": 5
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "토닉으로 돌아가고 싶게 만드는 코드는 무엇일까요?",
+      "notes": [
+        67
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "5번째 음 위에 쌓은 V 코드를 도미넌트라고 합니다.",
+      "notes": [
+        67,
+        71
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 메이저의 도미넌트는 G (G · B · D)입니다.",
+      "notes": [
+        67,
+        71,
+        74
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "토닉으로 끌리는 긴장을 들어보세요.",
+      "notes": [
+        67,
+        71,
+        74
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 도미넌트 = V = G. 이제 퀴즈로 확인해요.",
+      "notes": [
+        67,
+        71,
+        74
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저의 도미넌트 코드는?",
+      "options": [
+        "G",
+        "C",
+        "F",
+        "Dm"
+      ],
+      "answer": 0,
+      "explanation": "도미넌트는 V, C 메이저에서는 G입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "G 코드의 구성음을 모두 고르세요.",
+      "answer": [
+        2,
+        7,
+        11
+      ],
+      "explanation": "G = G · B · D"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "도미넌트는 토닉으로 해결하려는 성질이 있다.",
+      "answer": true,
+      "explanation": "도미넌트(V)는 토닉(I)으로 돌아가려는 긴장을 만듭니다. IV 코드는 서브도미넌트입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "도미넌트를 로마 숫자로 쓰면?",
+      "options": [
+        "V",
+        "I",
+        "vi",
+        "ii"
+      ],
+      "answer": 0,
+      "explanation": "도미넌트 = V"
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "G의 근음을 고르세요.",
+      "answer": 7,
+      "explanation": "G의 근음은 G입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

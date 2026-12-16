@@ -3,7 +3,13 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/contents/fixtures/**"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/contents/fixtures/**",
+        "$TURBO_ROOT$/contents/published/**",
+        "$TURBO_ROOT$/contents/curriculum.json",
+        "$TURBO_ROOT$/docs/qa/6단계-문항표.md"
+      ]
     }
   }
 }

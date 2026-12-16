@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "id": "half-whole-step",
+  "title": "반음과 온음",
+  "chapter": 0,
+  "topic": {
+    "kind": "interval",
+    "root": 4,
+    "semitones": 1
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "E에서 F까지는 얼마나 떨어져 있을까요?",
+      "notes": [
+        64
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "바로 옆 건반까지가 반음, 반음 두 개가 온음입니다.",
+      "notes": [
+        64,
+        65
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "E에서 반음 1개를 올라가면 F입니다.",
+      "notes": [
+        64,
+        65
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "두 음을 차례로 들어보세요.",
+      "notes": [
+        64,
+        65
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: E–F는 반음 1개, 단2도. 이제 퀴즈로 확인해요.",
+      "notes": [
+        64,
+        65
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "E–F의 음정은?",
+      "options": [
+        "장3도",
+        "장2도",
+        "단3도",
+        "단2도"
+      ],
+      "answer": 3,
+      "explanation": "E에서 F까지 반음 1개이므로 단2도입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "E에서 반음 1개 위의 음을 고르세요.",
+      "answer": 5,
+      "explanation": "E에서 반음 1개 위는 F입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "단2도는 반음 1개다.",
+      "answer": true,
+      "explanation": "단2도는 반음 1개입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "E에서 단2도 위의 음은?",
+      "options": [
+        "E",
+        "F♯",
+        "F",
+        "G"
+      ],
+      "answer": 2,
+      "explanation": "E에서 반음 1개를 올라가면 F입니다."
+    },
+    {
+      "id": "q5",
+      "type": "pitch-set",
+      "prompt": "E와 F 두 음을 고르세요.",
+      "answer": [
+        4,
+        5
+      ],
+      "explanation": "E와 F는 단2도 관계입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

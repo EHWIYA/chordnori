@@ -1,0 +1,33 @@
+# 모바일 게스트 핵심 흐름 (명세 9장 Maestro). 개발 빌드를 설치한 기기·에뮬레이터에서:
+#   maestro test tests/maestro/guest-flow.yaml
+# API는 앱의 EXPO_PUBLIC_API_URL(기본 운영)에 출시 커리큘럼 30강(contents/published)이 배포돼 있어야 한다.
+# 첫 강의 '음이름과 건반'의 1번 문제(객관식, 정답 D)로 오답 → 복습 → 정답을 확인한다.
+appId: kr.iwhya.chordnori
+---
+- launchApp:
+    clearState: true
+- assertVisible: '음악을 이해하는 시간'
+- tapOn: '▶ 학습 시작하기'
+- assertVisible: '음이름과 건반'
+- tapOn: '▶ 재생'
+- assertVisible: 'Ⅱ 일시정지'
+- tapOn: 'Ⅱ 일시정지'
+- tapOn: '퀴즈 도전 →'
+- assertVisible: 'QUICK QUIZ · 1 / 5'
+- tapOn: 'E'
+- assertVisible: '오답이에요. 다시 확인해 보세요.'
+- assertVisible: '다음 문제 →'
+- tapOn: '퀴즈 닫기'
+- tapOn: '복습'
+- assertVisible: '지금 복습 가능'
+- assertVisible: '오답 1회 · 복습 단계 0 / 5'
+- tapOn: '음이름과 건반 다시 풀기'
+- tapOn: 'D'
+- assertVisible: '정답입니다!'
+- tapOn: '퀴즈 닫기'
+- assertVisible: '복습 단계 1 / 5'
+- tapOn: '실습'
+- tapOn: '1전위'
+- assertVisible: 'C Major / E'
+- tapOn: '마이'
+- assertVisible: '0 / 30'

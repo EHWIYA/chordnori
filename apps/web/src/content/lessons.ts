@@ -1,13 +1,5 @@
 import type { LessonSummary } from '@chordnori/api-client';
 import { CHAPTER_TITLES } from '@chordnori/content-schema';
-import {
-  CHORD_FORMULAS,
-  FIFTH_NAMES,
-  ROOT_NAMES,
-  circleNext,
-  pitchClassOf,
-} from '@chordnori/music-engine';
-import type { ChordQuality } from '@chordnori/music-engine';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api.js';
 
@@ -26,7 +18,7 @@ export const CHAPTERS = CHAPTER_TITLES.map((name, i) => ({ name, topics: TOPICS[
 export interface LessonView {
   /** 서버가 준 최신 배포본 요약 (정답 없음). */
   lesson: LessonSummary;
-  /** 썸네일 큰 글자 (예: C Major, C → G). */
+  /** 썸네일 큰 글자 (예: C Major, C → G). 서버가 주제에서 만든다. */
   mark: string;
   desc: string;
   theme: '' | 'mint' | 'dark';
@@ -35,19 +27,12 @@ export interface LessonView {
   prerequisite: string | null;
 }
 
-const fifthName = (pc: number) => FIFTH_NAMES.find((n) => pitchClassOf(n) === pc)!;
-
 export function toView(lesson: LessonSummary, index: number): LessonView {
   const circle = lesson.visual === 'circle';
-  const formula = CHORD_FORMULAS[lesson.type as ChordQuality];
   return {
     lesson,
-    mark: circle
-      ? `${fifthName(lesson.root)} → ${fifthName(circleNext(lesson.root, lesson.dir))}`
-      : `${ROOT_NAMES[lesson.root]} ${lesson.type}`,
-    desc: circle
-      ? `완전5도 ${lesson.dir === 1 ? '위' : '아래'}로 이동하는 조성의 지도`
-      : `반음 공식 ${formula.join(' · ')}`,
+    mark: lesson.mark,
+    desc: lesson.desc,
     theme: circle ? 'dark' : index % 2 ? 'mint' : '',
     chapterName: CHAPTERS[lesson.chapter]?.name ?? '',
     prerequisite: lesson.chapter > 0 ? CHAPTERS[lesson.chapter - 1]!.name : null,

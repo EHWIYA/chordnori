@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "id": "descending-fifths",
+  "title": "하행 5도 진행: vi–ii–V–I",
+  "chapter": 5,
+  "topic": {
+    "kind": "progression",
+    "root": 0,
+    "degrees": [
+      6,
+      2,
+      5,
+      1
+    ]
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "vi–ii–V–I 진행은 어떤 코드로 이루어질까요?",
+      "notes": [
+        69
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음이 완전5도씩 내려가며 토닉에 도착합니다.",
+      "notes": [
+        69,
+        62
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 메이저에서는 Am → Dm → G → C입니다.",
+      "notes": [
+        69,
+        62,
+        67,
+        60
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "근음의 움직임을 차례로 들어보세요.",
+      "notes": [
+        69,
+        62,
+        67,
+        60
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: vi–ii–V–I = Am → Dm → G → C. 이제 퀴즈로 확인해요.",
+      "notes": [
+        69,
+        62,
+        67,
+        60
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저에서 vi 코드는?",
+      "options": [
+        "C",
+        "Am",
+        "G",
+        "Dm"
+      ],
+      "answer": 1,
+      "explanation": "vi는 C 메이저의 6번째 음 위 코드 Am입니다."
+    },
+    {
+      "id": "q2",
+      "type": "choice",
+      "prompt": "C 메이저 vi–ii–V–I의 코드 순서는?",
+      "options": [
+        "C → Am → Dm → G",
+        "Am → Dm → G → C",
+        "Am → Dm → F → C",
+        "Dm → G → C → Am"
+      ],
+      "answer": 1,
+      "explanation": "vi–ii–V–I = Am → Dm → G → C"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "C 메이저의 V 코드는 G다.",
+      "answer": true,
+      "explanation": "V는 5번째 음 G 위의 메이저 코드입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "G 코드의 구성음을 모두 고르세요.",
+      "answer": [
+        2,
+        7,
+        11
+      ],
+      "explanation": "G = G · B · D"
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "진행의 첫 코드 Am의 근음을 고르세요.",
+      "answer": 9,
+      "explanation": "Am의 근음은 A입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

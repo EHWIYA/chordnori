@@ -7,11 +7,11 @@ import { PrismaService } from './prisma.service.js';
 /**
  * 강의 JSON 폴더를 DB에 반영한다 (멱등).
  * 사용: node dist/seed.js [강의 폴더] [순서 파일(JSON 배열, 각 항목에 id)]
- * 기본값은 저장소의 contents/fixtures 샘플이다.
+ * 기본값은 저장소의 출시 커리큘럼(contents/published, 순서는 contents/curriculum.json)이다.
  */
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const dir = resolve(process.argv[2] ?? join(repo, 'contents/fixtures/lessons'));
-const orderFile = process.argv[3] ?? join(repo, 'contents/fixtures/sample-inputs.json');
+const dir = resolve(process.argv[2] ?? join(repo, 'contents/published'));
+const orderFile = process.argv[3] ?? join(repo, 'contents/curriculum.json');
 
 const order = (JSON.parse(readFileSync(orderFile, 'utf8')) as { id: string }[]).map((x) => x.id);
 const lessons = readdirSync(dir)

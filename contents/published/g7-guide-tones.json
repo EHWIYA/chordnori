@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "id": "g7-guide-tones",
+  "title": "3음과 7음: G7 가이드 톤",
+  "chapter": 4,
+  "topic": {
+    "kind": "guidetones",
+    "root": 7,
+    "quality": "7"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "G7에서 코드의 성격을 정하는 음은 무엇일까요?",
+      "notes": [
+        71
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "3음은 메이저·마이너를, 7음은 7th 코드의 종류를 정합니다.",
+      "notes": [
+        71,
+        77
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "G7의 3음은 B, 7음은 F입니다.",
+      "notes": [
+        71,
+        77
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "두 음만 함께 울려도 코드의 색이 들립니다.",
+      "notes": [
+        71,
+        77
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 가이드 톤 = 3음 B + 7음 F. 이제 퀴즈로 확인해요.",
+      "notes": [
+        71,
+        77
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "G7의 7음은?",
+      "options": [
+        "F",
+        "B",
+        "D",
+        "G"
+      ],
+      "answer": 0,
+      "explanation": "G7의 7음은 근음에서 반음 10개 위 F입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "G7의 3음과 7음을 고르세요.",
+      "answer": [
+        5,
+        11
+      ],
+      "explanation": "가이드 톤은 B와 F입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "G7의 3음은 D다.",
+      "answer": false,
+      "explanation": "G7 = G · B · D · F. 3음은 B입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "G7의 3음과 7음 사이는 몇 반음?",
+      "options": [
+        "8반음",
+        "4반음",
+        "5반음",
+        "6반음"
+      ],
+      "answer": 3,
+      "explanation": "10 − 4 = 6반음입니다."
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "G7의 3음을 고르세요.",
+      "answer": 11,
+      "explanation": "3음은 B입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

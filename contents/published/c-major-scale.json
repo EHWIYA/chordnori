@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "id": "c-major-scale",
+  "title": "C 메이저 스케일",
+  "chapter": 0,
+  "topic": {
+    "kind": "scale",
+    "root": 0,
+    "mode": "major"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C 메이저 스케일은 어떤 음으로 이루어질까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "온 온 반 온 온 온 반 간격으로 일곱 음을 쌓습니다.",
+      "notes": [
+        60,
+        62
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C · D · E · F · G · A · B를 건반에서 확인하세요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "으뜸음부터 차례로 들어보세요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C 메이저 스케일 = C · D · E · F · G · A · B. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저 스케일의 3번째 음은?",
+      "options": [
+        "G",
+        "E",
+        "E♭",
+        "D"
+      ],
+      "answer": 1,
+      "explanation": "온 온 반 온 온 온 반 간격에 따라 3번째 음은 E입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "C 메이저 스케일의 음을 모두 고르세요.",
+      "answer": [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "explanation": "C 메이저 스케일 = C · D · E · F · G · A · B"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "C 메이저 스케일에서 2번째와 3번째 음 사이는 반음이다.",
+      "answer": false,
+      "explanation": "간격은 온 온 반 온 온 온 반입니다. 반음은 3–4번째, 7번째와 다음 옥타브 으뜸음 사이에 있습니다."
+    },
+    {
+      "id": "q4",
+      "type": "bass",
+      "prompt": "C 메이저 스케일의 으뜸음(첫 음)을 고르세요.",
+      "answer": 0,
+      "explanation": "C 메이저 스케일의 으뜸음은 C입니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "C 메이저 스케일과 같은 음을 쓰는 단조는?",
+      "options": [
+        "D 마이너",
+        "E 마이너",
+        "A 마이너",
+        "C 마이너"
+      ],
+      "answer": 2,
+      "explanation": "나란한조는 조표가 같아 같은 음을 씁니다: C 메이저 ↔ A 마이너."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

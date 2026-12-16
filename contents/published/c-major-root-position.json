@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "id": "c-major-root-position",
+  "title": "기본형: C 메이저",
+  "chapter": 3,
+  "topic": {
+    "kind": "inversion",
+    "root": 0,
+    "quality": "Major",
+    "inversion": 0
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "C Major 기본형의 맨 아래 음은 무엇일까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "기본형은 근음이 맨 아래에 옵니다.",
+      "notes": [
+        60,
+        64
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "아래부터 C · E · G, 맨 위 음은 G입니다.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "세 음을 함께 울려 들어보세요.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: C Major 기본형 = 아래부터 C · E · G. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        64,
+        67
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C Major 기본형의 최저음은?",
+      "options": [
+        "A",
+        "E",
+        "G",
+        "C"
+      ],
+      "answer": 3,
+      "explanation": "기본형은 근음 C가 맨 아래에 오는 형태입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "C Major 기본형의 최저음을 고르세요.",
+      "answer": 0,
+      "explanation": "기본형은 근음 C가 맨 아래입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "C Major 기본형의 맨 위 음은 C다.",
+      "answer": false,
+      "explanation": "아래부터 C · E · G이므로 맨 위는 G입니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "C Major의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        4,
+        7
+      ],
+      "explanation": "전위해도 구성음은 C · E · G로 같습니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "최저음이 C인 C Major는?",
+      "options": [
+        "3전위",
+        "2전위",
+        "기본형",
+        "1전위"
+      ],
+      "answer": 2,
+      "explanation": "C는 근음이므로 기본형입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

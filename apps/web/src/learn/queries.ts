@@ -2,8 +2,9 @@ import { isDue } from '@chordnori/review-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, useLearner } from '../api.js';
 import { DexieStore } from '../guest/dexie-store.js';
-import { markStarted, submitAnswer, summary } from '../guest/model.js';
-import type { Summary } from '../guest/model.js';
+import { markStarted, submitAnswer, summary } from '@chordnori/guest-model';
+import type { Answer } from '@chordnori/api-client';
+import type { Summary } from '@chordnori/guest-model';
 
 /**
  * 학습 기록 조회·저장. 게스트는 이 브라우저(IndexedDB)에 쓰고 채점만 서버에 묻는다.
@@ -41,7 +42,9 @@ export interface QuizSubmit {
   lesson: LessonTarget;
   conceptId: string;
   questionId: string;
-  choice: number;
+  answer: Answer;
+  /** 그 강의 버전의 문제 수 (게스트 완료 판정). */
+  totalQuestions: number;
   reviewing: boolean;
 }
 
@@ -147,12 +150,14 @@ export function useSubmitAnswer() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: async (v: QuizSubmit): Promise<{ correct: boolean; explanation: string }> => {
-      const answer = { type: 'choice' as const, index: v.choice };
+      const { answer } = v;
       if (who === 'guest') {
         return submitAnswer(guestStore, {
           clientAttemptId: v.clientAttemptId,
           lesson: v.lesson,
-          choice: v.choice,
+          questionId: v.questionId,
+          answer,
+          totalQuestions: v.totalQuestions,
           now: new Date(),
           grade: () => api.gradeGuest(v.questionId, answer),
         });

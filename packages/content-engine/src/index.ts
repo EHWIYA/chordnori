@@ -213,3 +213,5 @@ export function sceneAt(snapshot: Pick<Lesson, 'steps'>, timeMs: number): Scene 
     progress: Math.min(1, (t - startMs) / (stepEndMs - startMs)),
   };
 }
+
+export * from './v2.js';

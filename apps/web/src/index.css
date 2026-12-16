@@ -64,7 +64,7 @@ small,
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.13em;
-  color: var(--purple);
+  color: var(--purple-text);
   text-transform: uppercase;
 }
 .layout {
@@ -142,7 +142,8 @@ nav {
 .main {
   width: 100%;
   max-width: 1450px;
-  margin: auto;
+  /* 가로만 가운데. 세로 auto는 로딩 중 짧은 화면을 가운데 두었다가 위로 밀어 CLS 0.22를 냈다 */
+  margin: 0 auto;
   padding: 25px 38px 50px;
   min-width: 0;
 }
@@ -436,6 +437,19 @@ nav {
 }
 .mini {
   height: 100px;
+}
+.quizscore {
+  margin: 14px 0 0;
+  font-size: 17px;
+}
+.pianoscroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  max-width: 100%;
+}
+/* 흰건반 14개 × 44px: 누르는 건반의 최소 크기 */
+.piano.interactive {
+  min-width: 616px;
 }
 .mini .key {
   font-size: 9px;
@@ -780,7 +794,7 @@ select {
     flex-direction: column;
     gap: 3px;
     justify-content: center;
-    color: #767588;
+    color: var(--muted);
     padding: 7px 3px;
     font-size: 10px;
     text-align: center;

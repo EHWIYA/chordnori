@@ -46,7 +46,9 @@ OpenAPI 문서는 실행 중인 서버의 `/docs`(화면)·`/docs-json`(JSON)에
 | POST /admin/lessons/:id/publish              | admin  | `{expectedRevision}` → 201 `{version, versionId, checksum}`             |
 | GET /admin/lessons/:id/versions              | admin  | 배포 이력·checksum·배포자                                               |
 
-`answer`: `{type:'choice', index}` · `{type:'pitch-set', notes}` · `{type:'bass', note}`.
+`answer`: `{type:'choice', index}` · `{type:'ox', value}` · `{type:'pitch-set', notes}` · `{type:'bass', note}`. OX 문제의 `options`는 서버가 `['맞다 (O)', '아니다 (X)']`로 준다.
+
+강의 요약(`/chapters`·`/lessons/:id`)은 `{topic, visual, mark, desc, questionCount}`를 준다. 장면 payload는 강의 계약 `schemaVersion 2`이고, 스키마 1로 배포된 버전도 v2 모양으로 바꿔 준다 (6단계).
 
 ## 인증
 
@@ -60,7 +62,7 @@ OpenAPI 문서는 실행 중인 서버의 `/docs`(화면)·`/docs-json`(JSON)에
 
 ## 트랜잭션
 
-- 채점: 직렬화 트랜잭션. 시도 고유 저장(사용자+clientAttemptId) → 채점(quiz-engine) → 진도(그 버전의 모든 문제를 맞히면 완료, 되돌리지 않음) → 복습(review-engine). 같은 요청은 처음 결과(`replayed: true`), 다른 요청은 409. 충돌하면 다시 시도한다.
+- 채점: 직렬화 트랜잭션. 시도 고유 저장(사용자+clientAttemptId) → 채점(quiz-engine) → 진도(그 버전의 모든 문제를 맞히면 완료, 되돌리지 않음) → 복습(review-engine, 예정 시각 전 정답은 단계 유지). 같은 요청은 처음 결과(`replayed: true`), 다른 요청은 409. 충돌하면 다시 시도한다.
 - 배포: 강의 행 잠금(`FOR UPDATE`) → 리비전·4개 검수 확인 → content-engine 검증 → 새 버전·문제 저장 → 최신 포인터·개념 갱신 → 감사 기록. 실패하면 아무것도 남지 않는다.
 - 배포본(`lesson_versions`)과 문제(`questions`)는 DB 트리거가 수정·삭제를 막는다.
 

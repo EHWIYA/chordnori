@@ -1,13 +1,13 @@
 import { ApiError } from '@chordnori/api-client';
 import type { AdminLessonDetail, DraftInput, ReviewChecks } from '@chordnori/api-client';
-import { CHAPTER_TITLES, CHORD_TYPES, STEP_KINDS, STEP_TIMES } from '@chordnori/content-schema';
-import type { LessonDraft } from '@chordnori/content-schema';
-import { ROOT_NAMES } from '@chordnori/music-engine';
+import { CHAPTER_TITLES, STEP_KINDS, STEP_TIMES } from '@chordnori/content-schema';
+import type { DraftV2 } from '@chordnori/content-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { api, bootAuth, useAuth } from './api.js';
 import { CHECKS, NO_CHECKS, isDirty, shortSum, status } from './editor.js';
+import { Field, InputFields, QuestionsEditor } from './fields.js';
 
 const errorText = (e: unknown) => {
   if (e instanceof ApiError) {
@@ -93,16 +93,6 @@ function Login() {
   );
 }
 
-function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-      {hint && <small className="muted">{hint}</small>}
-    </label>
-  );
-}
-
 function Workspace({ email }: { email: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const list = useQuery({ queryKey: ['admin', 'list'], queryFn: () => api.admin.list() });
@@ -157,94 +147,8 @@ const EMPTY_INPUT: DraftInput = {
   id: '',
   title: '',
   chapter: 1,
-  root: 0,
-  type: 'Major',
-  visual: 'piano',
-  dir: 1,
+  topic: { kind: 'chord', root: 0, quality: 'Major' },
 };
-
-function InputFields({
-  value,
-  onChange,
-  idLocked,
-}: {
-  value: DraftInput;
-  onChange: (v: DraftInput) => void;
-  idLocked?: boolean;
-}) {
-  const set = <K extends keyof DraftInput>(k: K, v: DraftInput[K]) =>
-    onChange({ ...value, [k]: v });
-  return (
-    <div className="fields">
-      <Field label="콘텐츠 ID" hint="영문·숫자·_·- (배포 후 바꿀 수 없음)">
-        <input
-          required
-          pattern="[A-Za-z0-9_\-]{1,100}"
-          value={value.id}
-          readOnly={idLocked}
-          onChange={(e) => set('id', e.target.value)}
-        />
-      </Field>
-      <Field label="제목">
-        <input
-          required
-          maxLength={120}
-          value={value.title}
-          onChange={(e) => set('title', e.target.value)}
-        />
-      </Field>
-      <Field label="챕터">
-        <select value={value.chapter} onChange={(e) => set('chapter', Number(e.target.value))}>
-          {CHAPTER_TITLES.map((t, i) => (
-            <option key={t} value={i}>
-              {i + 1}. {t}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="시각화">
-        <select
-          value={value.visual}
-          onChange={(e) => set('visual', e.target.value as DraftInput['visual'])}
-        >
-          <option value="piano">건반 (코드)</option>
-          <option value="circle">5도권</option>
-        </select>
-      </Field>
-      <Field label="근음">
-        <select value={value.root} onChange={(e) => set('root', Number(e.target.value))}>
-          {ROOT_NAMES.map((n, i) => (
-            <option key={n} value={i}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </Field>
-      {value.visual === 'piano' ? (
-        <Field label="코드 유형">
-          <select
-            value={value.type}
-            onChange={(e) => set('type', e.target.value as DraftInput['type'])}
-          >
-            {CHORD_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </Field>
-      ) : (
-        <Field label="방향">
-          <select
-            value={value.dir}
-            onChange={(e) => set('dir', Number(e.target.value) as DraftInput['dir'])}
-          >
-            <option value={1}>상행 (+7반음)</option>
-            <option value={-1}>하행 (−7반음)</option>
-          </select>
-        </Field>
-      )}
-    </div>
-  );
-}
 
 function NewLesson({ onCreated }: { onCreated: (id: string) => void }) {
   const qc = useQueryClient();
@@ -267,8 +171,8 @@ function NewLesson({ onCreated }: { onCreated: (id: string) => void }) {
       <p className="eyebrow">S01 · 생성</p>
       <h1>새 강의</h1>
       <p className="muted">
-        입력값으로 45초 5구간 대본·음표·퀴즈 초안을 규칙에 따라 만듭니다. 초안은 배포 전까지
-        공개되지 않습니다.
+        주제를 고르면 45초 5구간 대본·음표와 문제 5개(객관식·OX·구성음·최저음) 초안을 규칙에 따라
+        만듭니다. 초안은 배포 전까지 공개되지 않습니다.
       </p>
       <InputFields value={input} onChange={setInput} />
       {create.isError && (
@@ -316,7 +220,7 @@ function LoadedEditor({
   setMessage: (m: string | null) => void;
 }) {
   const qc = useQueryClient();
-  const [draft, setDraft] = useState<LessonDraft>(detail.draft);
+  const [draft, setDraft] = useState<DraftV2>(detail.draft);
   const [checks, setChecks] = useState<ReviewChecks>(detail.review?.checks ?? NO_CHECKS);
   const dirty = isDirty(detail.draft, draft);
   const st = status(detail, dirty);
@@ -324,10 +228,7 @@ function LoadedEditor({
     id: draft.id,
     title: draft.title,
     chapter: draft.chapter,
-    root: draft.root,
-    type: draft.type,
-    visual: draft.visual,
-    dir: draft.dir,
+    topic: draft.topic,
   };
 
   const run = useMutation({
@@ -367,8 +268,6 @@ function LoadedEditor({
 
   const setStep = (i: number, caption: string) =>
     setDraft({ ...draft, steps: draft.steps.map((s, j) => (j === i ? { ...s, caption } : s)) });
-  const setQuiz = (q: Partial<LessonDraft['quiz']>) =>
-    setDraft({ ...draft, quiz: { ...draft.quiz, ...q } });
 
   return (
     <div className="editor">
@@ -406,7 +305,10 @@ function LoadedEditor({
         >
           이 입력으로 초안 다시 만들기
         </button>
-        <small className="muted"> 대본·음표·퀴즈를 덮어씁니다.</small>
+        <small className="muted">
+          {' '}
+          대본·음표·문제를 덮어씁니다. 주제를 바꾸면 꼭 다시 만드세요.
+        </small>
       </section>
 
       <section className="panel" aria-labelledby="cap-title">
@@ -427,46 +329,8 @@ function LoadedEditor({
       </section>
 
       <section className="panel" aria-labelledby="quiz-title">
-        <h2 id="quiz-title">퀴즈</h2>
-        <Field label="문제">
-          <input
-            maxLength={300}
-            value={draft.quiz.prompt}
-            onChange={(e) => setQuiz({ prompt: e.target.value })}
-          />
-        </Field>
-        <fieldset className="options">
-          <legend>보기 (정답 하나 선택)</legend>
-          {draft.quiz.options.map((o, i) => (
-            <div key={i} className="option">
-              <input
-                type="radio"
-                name="answer"
-                aria-label={`${i + 1}번을 정답으로`}
-                checked={draft.quiz.answer === i}
-                onChange={() => setQuiz({ answer: i })}
-              />
-              <input
-                aria-label={`보기 ${i + 1}`}
-                maxLength={160}
-                value={o}
-                onChange={(e) =>
-                  setQuiz({
-                    options: draft.quiz.options.map((x, j) => (j === i ? e.target.value : x)),
-                  })
-                }
-              />
-            </div>
-          ))}
-        </fieldset>
-        <Field label="해설">
-          <textarea
-            rows={2}
-            maxLength={500}
-            value={draft.quiz.explanation}
-            onChange={(e) => setQuiz({ explanation: e.target.value })}
-          />
-        </Field>
+        <h2 id="quiz-title">문제 {draft.questions.length}개</h2>
+        <QuestionsEditor draft={draft} onChange={setDraft} />
         {!detail.validation.ok && (
           <ul className="error" aria-label="배포 계약 오류">
             {detail.validation.errors.map((e) => (

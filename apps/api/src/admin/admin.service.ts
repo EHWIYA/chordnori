@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { generate, validate } from '@chordnori/content-engine';
-import { draftSchema, lessonSchema } from '@chordnori/content-schema';
-import type { LessonDraft } from '@chordnori/content-schema';
+import { generateV2, validateV2 } from '@chordnori/content-engine';
+import { draftV2Schema, lessonV2Schema, readDraft } from '@chordnori/content-schema';
+import type { DraftV2 } from '@chordnori/content-schema';
 import { z } from 'zod';
 import { badRequest, conflict, notFound } from '../common/errors.js';
 import { parseInput } from '../common/validation.js';
@@ -9,15 +9,7 @@ import { chapterSlug, ensureChapters, lockLesson, publishLocked } from '../conte
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma.service.js';
 
-const inputSchema = lessonSchema.pick({
-  id: true,
-  title: true,
-  chapter: true,
-  root: true,
-  type: true,
-  visual: true,
-  dir: true,
-});
+const inputSchema = lessonV2Schema.pick({ id: true, title: true, chapter: true, topic: true });
 const revision = z.number().int().min(1);
 const draftBody = z.object({ expectedRevision: revision, draft: z.unknown() });
 const generateBody = z.object({ expectedRevision: revision, input: inputSchema });
@@ -36,8 +28,8 @@ export type Checks = z.infer<typeof reviewBody>['checks'];
 export const allChecked = (c: Checks) => c.theory && c.captions && c.answer && c.copyright;
 
 /** 초안을 배포 계약으로 미리 검사한 결과 (Studio 표시용). */
-function preview(draft: LessonDraft) {
-  const r = validate({ ...draft, version: 1, status: 'published' });
+function preview(draft: DraftV2) {
+  const r = validateV2({ ...draft, version: 1, status: 'published' });
   return r.ok ? { ok: true as const, errors: [] } : { ok: false as const, errors: r.errors };
 }
 
@@ -51,7 +43,7 @@ export class AdminService {
       orderBy: [{ concept: { chapter: { sortOrder: 'asc' } } }, { concept: { sortOrder: 'asc' } }],
     });
     return lessons.map((l) => {
-      const draft = l.draft?.bodyJson as unknown as LessonDraft | undefined;
+      const draft = l.draft ? readDraft(l.draft.bodyJson) : undefined;
       const review = l.reviews.find((r) => r.draftRevision === l.draft?.revision);
       return {
         id: l.slug,
@@ -71,7 +63,7 @@ export class AdminService {
       include: { draft: true, reviews: true, versions: { orderBy: { version: 'desc' } } },
     });
     if (!l?.draft) throw notFound('강의를 찾을 수 없습니다');
-    const draft = l.draft.bodyJson as unknown as LessonDraft;
+    const draft = readDraft(l.draft.bodyJson); // v1 초안은 v2로 바꿔 보여 준다
     const review = l.reviews.find((r) => r.draftRevision === l.draft!.revision);
     return {
       id: l.slug,
@@ -99,7 +91,7 @@ export class AdminService {
   /** 개념·강의를 만들고 규칙 기반 초안을 1번째 리비전으로 넣는다. */
   async create(actorId: string, body: unknown) {
     const input = parseInput(inputSchema, body);
-    const draft = generate(input);
+    const draft = generateV2(input);
     try {
       await this.prisma.$transaction(async (tx) => {
         await ensureChapters(tx);
@@ -139,7 +131,7 @@ export class AdminService {
   /** 초안 저장. expectedRevision이 다르면 409. 리비전이 바뀌므로 이전 검수는 무효가 된다. */
   async saveDraft(actorId: string, slug: string, body: unknown) {
     const { expectedRevision, draft: raw } = parseInput(draftBody, body);
-    const draft = parseInput(draftSchema, raw);
+    const draft = parseInput(draftV2Schema, raw);
     if (draft.id !== slug) throw badRequest('초안 ID는 바꿀 수 없습니다');
     return this.writeDraft(actorId, slug, expectedRevision, draft, 'lesson.draft');
   }
@@ -148,14 +140,14 @@ export class AdminService {
   async regenerate(actorId: string, slug: string, body: unknown) {
     const { expectedRevision, input } = parseInput(generateBody, body);
     if (input.id !== slug) throw badRequest('초안 ID는 바꿀 수 없습니다');
-    return this.writeDraft(actorId, slug, expectedRevision, generate(input), 'lesson.generate');
+    return this.writeDraft(actorId, slug, expectedRevision, generateV2(input), 'lesson.generate');
   }
 
   private async writeDraft(
     actorId: string,
     slug: string,
     expected: number,
-    draft: LessonDraft,
+    draft: DraftV2,
     action: string,
   ) {
     await this.prisma.$transaction(async (tx) => {
@@ -220,7 +212,7 @@ export class AdminService {
       if (!review || !allChecked(review.checkJson as Checks)) {
         throw conflict('REVIEW_INCOMPLETE', '4개 검수를 모두 마쳐야 배포할 수 있습니다');
       }
-      const body = parseInput(draftSchema, draft.bodyJson);
+      const body = readDraft(draft.bodyJson);
       return publishLocked(tx, locked.id, body, actorId, 'lesson.publish');
     });
   }

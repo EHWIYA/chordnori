@@ -33,6 +33,12 @@ export class MemoryStore implements GuestStore {
     const all = [...this.attempts.values()];
     return { total: all.length, correct: all.filter((a) => a.correct).length };
   }
+  async correctQuestionIds(lessonId: string, version: number) {
+    const ids = [...this.attempts.values()]
+      .filter((a) => a.correct && a.lessonId === lessonId && a.version === version)
+      .map((a) => a.questionId);
+    return [...new Set(ids)];
+  }
   async getProgress(key: string) {
     return this.progress.get(key);
   }

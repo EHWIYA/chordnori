@@ -85,3 +85,8 @@ export function arpeggioEvents(
 export function stepEvents(visual: 'piano' | 'circle', notes: readonly number[]): NoteEvent[] {
   return visual === 'circle' ? arpeggioEvents(notes) : chordEvents(notes);
 }
+
+/** 강의 주제의 재생 방식으로 장면 음을 만든다: 코드는 함께, 음계·음정·진행은 차례로. */
+export function playbackEvents(kind: 'chord' | 'arpeggio', notes: readonly number[]): NoteEvent[] {
+  return kind === 'arpeggio' ? arpeggioEvents(notes) : chordEvents(notes);
+}

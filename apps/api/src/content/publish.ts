@@ -1,6 +1,6 @@
-import { publish as publishDraft, questionsOf, validate } from '@chordnori/content-engine';
-import { CHAPTER_TITLES, SCHEMA_VERSION } from '@chordnori/content-schema';
-import type { Lesson, LessonDraft } from '@chordnori/content-schema';
+import { publishV2, questionsOfV2, validateV2 } from '@chordnori/content-engine';
+import { CHAPTER_TITLES, SCHEMA_VERSION_2, readLesson } from '@chordnori/content-schema';
+import type { DraftV2, LessonV2 } from '@chordnori/content-schema';
 import { canonicalJson, sha256 } from '../common/canonical-json.js';
 import { badRequest, conflict } from '../common/errors.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -8,11 +8,11 @@ import type { Prisma } from '../generated/prisma/client.js';
 type Tx = Prisma.TransactionClient;
 
 /** 배포본 checksum: 서버 canonical JSON의 SHA-256 (명세 4장). */
-export const lessonChecksum = (lesson: Lesson) => sha256(canonicalJson(lesson));
+export const lessonChecksum = (lesson: LessonV2) => sha256(canonicalJson(lesson));
 
-/** 버전 번호만 다른 같은 내용인지 비교할 때 쓰는 값. */
-const contentKey = (body: Omit<Lesson, 'version'> | Lesson) => {
-  const { version: _v, ...rest } = body as Lesson;
+/** 버전 번호만 다른 같은 내용인지 비교할 때 쓰는 값 (v1 배포본은 v2로 읽어 비교). */
+const contentKey = (body: LessonV2) => {
+  const { version: _v, ...rest } = body;
   return canonicalJson(rest);
 };
 
@@ -50,7 +50,7 @@ export interface PublishOutcome {
 export async function publishLocked(
   tx: Tx,
   lessonId: string,
-  draft: LessonDraft,
+  draft: DraftV2,
   actorId: string,
   action: string,
 ): Promise<PublishOutcome> {
@@ -65,11 +65,11 @@ export async function publishLocked(
     : null;
   const version = (lesson.latestPublishedVersion ?? 0) + 1;
 
-  const checked = validate({ ...draft, version, status: 'published' });
+  const checked = validateV2({ ...draft, version, status: 'published' });
   if (!checked.ok) throw badRequest('초안이 배포 계약을 통과하지 못했습니다', checked.errors);
-  const body = publishDraft(draft, version);
+  const body = publishV2(draft, version);
   if (body.id !== lesson.slug) throw badRequest('초안 ID가 강의 ID와 다릅니다');
-  if (latest && contentKey(latest.bodyJson as unknown as Lesson) === contentKey(body)) {
+  if (latest && contentKey(readLesson(latest.bodyJson)) === contentKey(body)) {
     throw conflict('NO_CHANGES', '최신 배포본과 내용이 같습니다');
   }
 
@@ -78,13 +78,13 @@ export async function publishLocked(
     data: {
       lessonId,
       version,
-      schemaVersion: SCHEMA_VERSION,
+      schemaVersion: SCHEMA_VERSION_2,
       bodyJson: body as unknown as Prisma.InputJsonValue,
       checksum,
       publishedBy: actorId,
     },
   });
-  for (const q of questionsOf(body)) {
+  for (const q of questionsOfV2(body)) {
     await tx.question.create({
       data: {
         lessonVersionId: created.id,

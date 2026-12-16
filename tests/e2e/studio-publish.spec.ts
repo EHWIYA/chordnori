@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { E2E_ADMIN, STUDIO } from '../../playwright.config.js';
 
@@ -17,6 +18,14 @@ test('관리자가 만든 강의를 검수·배포하면 Learn에 나타난다',
   await page.getByRole('button', { name: '초안 만들기' }).click();
 
   await expect(page.getByRole('heading', { name: 'E 메이저 코드 e2e' })).toBeVisible();
+  // 편집기 화면 접근성 (WCAG A·AA 자동 검사)
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([]);
+  await expect(page.getByRole('group', { name: '2번 문제 정답 음' })).toBeVisible();
   const publish = page.getByRole('button', { name: 'v1 배포', exact: true });
   await expect(publish).toBeDisabled();
   await expect(page.getByLabel('0~5초 · 질문 (음표 64)')).toHaveValue(

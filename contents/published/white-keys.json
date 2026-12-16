@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "id": "white-keys",
+  "title": "음이름과 건반",
+  "chapter": 0,
+  "topic": {
+    "kind": "naturals"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "건반의 흰건반에는 어떤 이름이 붙을까요?",
+      "notes": [
+        60
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "검은건반 두 개 묶음 바로 왼쪽 흰건반이 C입니다.",
+      "notes": [
+        60,
+        62
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C · D · E · F · G · A · B, 일곱 음이 옥타브마다 되풀이됩니다.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "C부터 B까지 차례로 들어보세요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 흰건반은 C D E F G A B. 이제 퀴즈로 확인해요.",
+      "notes": [
+        60,
+        62,
+        64,
+        65,
+        67,
+        69,
+        71
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 바로 오른쪽 흰건반의 이름은?",
+      "options": [
+        "A",
+        "D",
+        "F",
+        "E"
+      ],
+      "answer": 1,
+      "explanation": "음이름은 C D E F G A B 순서입니다. C 다음은 D입니다."
+    },
+    {
+      "id": "q2",
+      "type": "bass",
+      "prompt": "건반에서 E를 고르세요.",
+      "answer": 4,
+      "explanation": "E는 검은건반 두 개 묶음의 오른쪽 끝 흰건반입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "E와 F 사이에는 검은건반이 없다.",
+      "answer": true,
+      "explanation": "E–F와 B–C는 반음이라 사이에 검은건반이 없습니다."
+    },
+    {
+      "id": "q4",
+      "type": "pitch-set",
+      "prompt": "흰건반 일곱 음을 모두 고르세요.",
+      "answer": [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9,
+        11
+      ],
+      "explanation": "흰건반은 C D E F G A B 일곱 음입니다."
+    },
+    {
+      "id": "q5",
+      "type": "choice",
+      "prompt": "음이름 순서에서 G 다음 음은?",
+      "options": [
+        "C",
+        "F",
+        "B",
+        "A"
+      ],
+      "answer": 3,
+      "explanation": "G 다음은 A이고, B 다음에 다시 C가 옵니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

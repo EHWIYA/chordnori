@@ -1,5 +1,6 @@
-import { validate } from '@chordnori/content-engine';
-import type { Lesson, LessonDraft } from '@chordnori/content-schema';
+import { validateV2 } from '@chordnori/content-engine';
+import { readLesson } from '@chordnori/content-schema';
+import type { DraftV2, LessonV2 } from '@chordnori/content-schema';
 import { canonicalJson } from '../common/canonical-json.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma.service.js';
@@ -13,7 +14,7 @@ export interface ImportResult {
   version: number;
 }
 
-const toDraft = (l: Lesson): LessonDraft => {
+const toDraft = (l: LessonV2): DraftV2 => {
   const { version: _v, status: _s, ...rest } = l;
   return { ...rest, status: 'draft' };
 };
@@ -28,7 +29,13 @@ export async function importLessons(
   lessons: unknown[],
 ): Promise<ImportResult[]> {
   const checked = lessons.map((raw, i) => {
-    const r = validate(raw);
+    let lesson: LessonV2;
+    try {
+      lesson = readLesson(raw); // v1 배포본은 v2로 바꿔 읽는다
+    } catch (e) {
+      throw new Error(`${i}번째 강의 계약 오류: ${(e as Error).message}`);
+    }
+    const r = validateV2(lesson);
     if (!r.ok) {
       throw new Error(
         `${i}번째 강의 검증 실패: ${r.errors.map((e) => `${e.path} ${e.message}`).join('; ')}`,
@@ -53,7 +60,7 @@ export async function importLessons(
 
 async function importOne(
   tx: Prisma.TransactionClient,
-  lesson: Lesson,
+  lesson: LessonV2,
   order: number,
   actorId: string,
 ): Promise<ImportResult> {
@@ -87,7 +94,7 @@ async function importOne(
     const latest = await tx.lessonVersion.findUniqueOrThrow({
       where: { lessonId_version: { lessonId: row.id, version: row.latestPublishedVersion } },
     });
-    if (canonicalJson(toDraft(latest.bodyJson as unknown as Lesson)) === canonicalJson(draft)) {
+    if (canonicalJson(toDraft(readLesson(latest.bodyJson))) === canonicalJson(draft)) {
       return { id: lesson.id, action: 'unchanged', version: latest.version };
     }
   }

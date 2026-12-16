@@ -26,11 +26,13 @@ export type Concept =
 
 export type AnswerSpec =
   | { type: 'choice'; answer: number }
+  | { type: 'ox'; answer: boolean }
   | { type: 'pitch-set'; pitchClasses: PitchClass[] }
   | { type: 'bass'; pitchClass: PitchClass };
 
 export type Answer =
   | { type: 'choice'; index: number }
+  | { type: 'ox'; value: boolean }
   | { type: 'pitch-set'; notes: number[] }
   | { type: 'bass'; note: number };
 
@@ -213,6 +215,9 @@ function isCorrect(spec: AnswerSpec, answer: unknown): boolean {
     case 'choice':
       if (!isInt(a.index, 0, 3)) invalid('보기 번호는 0~3이어야 합니다');
       return a.index === spec.answer;
+    case 'ox':
+      if (typeof a.value !== 'boolean') invalid('OX 답은 true/false여야 합니다');
+      return a.value === spec.answer;
     case 'pitch-set': {
       const notes = a.notes;
       if (!Array.isArray(notes) || notes.length === 0 || !notes.every((n) => isInt(n, 0, 127))) {

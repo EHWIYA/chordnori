@@ -48,6 +48,16 @@ describe('transition: 오답 복습 일정 (명세 L09)', () => {
     expect(s).toMatchObject({ stage: 0, dueAt: at(4 * DAY).toISOString(), wrongCount: 2 });
   });
 
+  it('예정 시각 전에 맞히면 단계를 올리지 않는다 (한 강의의 여러 문제를 한 번에 맞혀도 한 단계)', () => {
+    let s = transition(null, wrong(), t0)!;
+    s = transition(s, right(), t0)!;
+    expect(s.stage).toBe(1);
+    const early = transition(s, right(), at(DAY / 2))!;
+    expect(early).toMatchObject({ stage: 1, dueAt: s.dueAt, wrongCount: 1, completed: false });
+    expect(early.lastAttemptId).not.toBe(s.lastAttemptId);
+    expect(transition(early, right(), at(DAY))!.stage).toBe(2);
+  });
+
   it('종료된 항목을 다시 틀리면 stage 0으로 다시 연다', () => {
     const done: ReviewState = {
       stage: 5,

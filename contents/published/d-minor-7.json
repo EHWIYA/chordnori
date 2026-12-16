@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "id": "d-minor-7",
+  "title": "D 마이너 7 코드",
+  "chapter": 4,
+  "topic": {
+    "kind": "chord",
+    "root": 2,
+    "quality": "m7"
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "Dm7 코드의 구성음은 무엇일까요?",
+      "notes": [
+        62
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "근음 D에 0 · 3 · 7 · 10반음 공식을 적용합니다.",
+      "notes": [
+        62,
+        65
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "D · F · A · C를 건반에서 확인하세요.",
+      "notes": [
+        62,
+        65,
+        69,
+        72
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "네 음을 함께 울려 코드의 소리를 들어보세요.",
+      "notes": [
+        62,
+        65,
+        69,
+        72
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: Dm7 = D · F · A · C. 이제 퀴즈로 확인해요.",
+      "notes": [
+        62,
+        65,
+        69,
+        72
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "Dm7의 구성음은?",
+      "options": [
+        "D · F♯ · A · C",
+        "D · F♯ · A · C♯",
+        "D · F · A♭ · C",
+        "D · F · A · C"
+      ],
+      "answer": 3,
+      "explanation": "반음 공식 0, 3, 7, 10에 따라 D · F · A · C입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "건반에서 Dm7의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "explanation": "Dm7 = D · F · A · C"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "Dm7의 3음은 F다.",
+      "answer": true,
+      "explanation": "Dm7의 3음은 F입니다 (근음에서 반음 3개)."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "마이너 7(m7) 코드의 반음 공식은?",
+      "options": [
+        "0, 4, 7, 10",
+        "0, 4, 7, 11",
+        "0, 3, 7, 10",
+        "0, 3, 6, 10"
+      ],
+      "answer": 2,
+      "explanation": "m7은 근음에서 0, 3, 7, 10반음입니다."
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "Dm7 1전위의 최저음을 고르세요.",
+      "answer": 5,
+      "explanation": "1전위는 3음 F가 맨 아래에 옵니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

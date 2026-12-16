@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "id": "d-major-key-signature",
+  "title": "조성과 조표: D 메이저",
+  "chapter": 2,
+  "topic": {
+    "kind": "keysig",
+    "root": 2
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "D 메이저 음계에는 조표가 몇 개 붙을까요?",
+      "notes": [
+        66
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "조표는 5도권을 따라 하나씩 늘어납니다: 샵은 F♯ C♯ G♯…, 플랫은 B♭ E♭ A♭… 순서입니다.",
+      "notes": [
+        66,
+        61
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "D 메이저의 조표는 F♯ · C♯ (2개)입니다.",
+      "notes": [
+        66,
+        61
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "조표 음을 차례로 들어보세요.",
+      "notes": [
+        66,
+        61
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: D 메이저 = ♯ 2개. 이제 퀴즈로 확인해요.",
+      "notes": [
+        66,
+        61
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "D 메이저의 조표는?",
+      "options": [
+        "♯ 6개",
+        "조표 없음",
+        "♯ 2개",
+        "♯ 1개"
+      ],
+      "answer": 2,
+      "explanation": "D 메이저 = ♯ 2개 (F♯ C♯)."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "D 메이저의 조표 음을 모두 고르세요.",
+      "answer": [
+        1,
+        6
+      ],
+      "explanation": "조표는 F♯ · C♯입니다."
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "샵 조표는 F♯부터 붙는다.",
+      "answer": true,
+      "explanation": "샵은 F♯ C♯ G♯ D♯ A♯ E♯, 플랫은 B♭ E♭ A♭ D♭ G♭ C♭ 순서로 붙습니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "D 메이저 음계의 4번째 음은?",
+      "options": [
+        "F♯",
+        "A",
+        "A♭",
+        "G"
+      ],
+      "answer": 3,
+      "explanation": "D 메이저 = D · E · F♯ · G · A · B · C♯"
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "D 메이저의 마지막 조표 음을 고르세요.",
+      "answer": 1,
+      "explanation": "마지막 조표는 C♯입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

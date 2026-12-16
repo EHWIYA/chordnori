@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "id": "subdominant",
+  "title": "서브도미넌트: C 메이저의 IV",
+  "chapter": 5,
+  "topic": {
+    "kind": "function",
+    "root": 0,
+    "degree": 4
+  },
+  "duration": 45,
+  "steps": [
+    {
+      "start": 0,
+      "end": 5,
+      "kind": "질문",
+      "caption": "토닉에서 떠나는 느낌을 주는 코드는 무엇일까요?",
+      "notes": [
+        65
+      ]
+    },
+    {
+      "start": 5,
+      "end": 15,
+      "kind": "원리",
+      "caption": "4번째 음 위에 쌓은 IV 코드를 서브도미넌트라고 합니다.",
+      "notes": [
+        65,
+        69
+      ]
+    },
+    {
+      "start": 15,
+      "end": 30,
+      "kind": "시각화",
+      "caption": "C 메이저의 서브도미넌트는 F (F · A · C)입니다.",
+      "notes": [
+        65,
+        69,
+        72
+      ]
+    },
+    {
+      "start": 30,
+      "end": 40,
+      "kind": "소리",
+      "caption": "토닉에서 한 걸음 벗어나는 느낌을 들어보세요.",
+      "notes": [
+        65,
+        69,
+        72
+      ]
+    },
+    {
+      "start": 40,
+      "end": 45,
+      "kind": "정리",
+      "caption": "정리: 서브도미넌트 = IV = F. 이제 퀴즈로 확인해요.",
+      "notes": [
+        65,
+        69,
+        72
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "choice",
+      "prompt": "C 메이저의 서브도미넌트 코드는?",
+      "options": [
+        "F",
+        "Dm",
+        "G",
+        "Am"
+      ],
+      "answer": 0,
+      "explanation": "서브도미넌트는 IV, C 메이저에서는 F입니다."
+    },
+    {
+      "id": "q2",
+      "type": "pitch-set",
+      "prompt": "F 코드의 구성음을 모두 고르세요.",
+      "answer": [
+        0,
+        5,
+        9
+      ],
+      "explanation": "F = F · A · C"
+    },
+    {
+      "id": "q3",
+      "type": "ox",
+      "prompt": "서브도미넌트는 IV 코드다.",
+      "answer": true,
+      "explanation": "IV 코드가 서브도미넌트, V 코드가 도미넌트입니다."
+    },
+    {
+      "id": "q4",
+      "type": "choice",
+      "prompt": "서브도미넌트를 로마 숫자로 쓰면?",
+      "options": [
+        "vi",
+        "IV",
+        "V",
+        "ii"
+      ],
+      "answer": 1,
+      "explanation": "서브도미넌트 = IV"
+    },
+    {
+      "id": "q5",
+      "type": "bass",
+      "prompt": "F의 근음을 고르세요.",
+      "answer": 5,
+      "explanation": "F의 근음은 F입니다."
+    }
+  ],
+  "version": 1,
+  "status": "published"
+}

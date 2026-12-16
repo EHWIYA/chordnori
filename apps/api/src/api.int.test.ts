@@ -17,23 +17,54 @@ if (!DB && process.env.REQUIRE_DB_TESTS === '1') {
 }
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
-const fixturesDir = `${repo}contents/fixtures/lessons/`;
+/** 출시 커리큘럼 30강 (v2) + 스키마 1 샘플 하나 (변환기 확인용, ID만 바꿈). */
+const publishedDir = `${repo}contents/published/`;
 const order = (
-  JSON.parse(readFileSync(`${repo}contents/fixtures/sample-inputs.json`, 'utf8')) as {
-    id: string;
-  }[]
+  JSON.parse(readFileSync(`${repo}contents/curriculum.json`, 'utf8')) as { id: string }[]
 ).map((x) => x.id);
-const fixtures = readdirSync(fixturesDir)
-  .map((f) => JSON.parse(readFileSync(fixturesDir + f, 'utf8')) as Fixture)
+const fixtures = readdirSync(publishedDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(readFileSync(publishedDir + f, 'utf8')) as Fixture)
   .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const legacy = {
+  ...JSON.parse(readFileSync(`${repo}contents/fixtures/lessons/c-major.json`, 'utf8')),
+  id: 'legacy-c-major',
+};
 const cMajor = fixtures.find((f) => f.id === 'c-major')!;
+const q1 = cMajor.questions[0] as Extract<FixtureQuestion, { type: 'choice' }>;
 
+type FixtureQuestion =
+  | {
+      id: string;
+      type: 'choice';
+      prompt: string;
+      options: string[];
+      answer: number;
+      explanation: string;
+    }
+  | { id: string; type: 'ox'; prompt: string; answer: boolean; explanation: string }
+  | { id: string; type: 'pitch-set'; prompt: string; answer: number[]; explanation: string }
+  | { id: string; type: 'bass'; prompt: string; answer: number; explanation: string };
 interface Fixture {
   id: string;
   title: string;
   chapter: number;
   steps: { caption: string; notes: number[] }[];
-  quiz: { prompt: string; options: string[]; answer: number; explanation: string };
+  questions: FixtureQuestion[];
+}
+
+/** 배포본의 정답으로 맞는 답을 만든다 (테스트에서만 정답을 안다). */
+function rightAnswer(q: FixtureQuestion) {
+  switch (q.type) {
+    case 'choice':
+      return { type: 'choice', index: q.answer };
+    case 'ox':
+      return { type: 'ox', value: q.answer };
+    case 'pitch-set':
+      return { type: 'pitch-set', notes: q.answer.map((pc) => 60 + pc) };
+    case 'bass':
+      return { type: 'bass', note: 48 + q.answer };
+  }
 }
 interface Res<T = any> {
   status: number;
@@ -93,10 +124,27 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
     return r.body.accessToken as string;
   }
 
-  async function questionOf(id: string, version = 1) {
+  async function questionsOf(id: string, version = 1) {
     const r = await call('GET', `/api/v1/lessons/${id}/versions/${version}/questions`);
     expect(r.status).toBe(200);
-    return r.body[0] as { id: string; prompt: string; options: string[] };
+    return r.body as { id: string; type: string; prompt: string; options: string[] }[];
+  }
+  const questionOf = async (id: string, version = 1) => (await questionsOf(id, version))[0]!;
+
+  /** 강의의 모든 문제를 맞힌다 (진도 완료 조건). */
+  async function solveAll(token: string, lesson: Fixture) {
+    const qs = await questionsOf(lesson.id);
+    for (const [i, q] of qs.entries()) {
+      const r = await call('POST', '/api/v1/attempts', {
+        token,
+        body: {
+          clientAttemptId: randomUUID(),
+          questionId: q.id,
+          answer: rightAnswer(lesson.questions[i]!),
+        },
+      });
+      expect(r.body.correct).toBe(true);
+    }
   }
 
   beforeAll(async () => {
@@ -106,6 +154,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       NODE_ENV: 'test',
       JWT_SECRET: 'test-only-secret-0123456789abcdef0123456789',
       AUTH_RATE_LIMIT: '1000',
+      GRADE_RATE_LIMIT: '1000', // 150문항 전체 채점을 한 번에 돌린다
       COOKIE_SECURE: 'false',
     });
     const cwd = fileURLToPath(new URL('../', import.meta.url));
@@ -125,7 +174,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
     await prisma.$executeRawUnsafe(
       'TRUNCATE users, sessions, chapters, concepts, lessons, lesson_drafts, content_reviews, lesson_versions, questions, attempts, lesson_progress, review_items, audit_events CASCADE',
     );
-    await importLessons(prisma, fixtures);
+    await importLessons(prisma, [...fixtures, legacy]);
     await prisma.user.create({
       data: { email: ADMIN.email, passwordHash: await hashPassword(ADMIN.password), role: 'admin' },
     });
@@ -176,7 +225,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
   });
 
   describe('공개 콘텐츠 (L02 · S04)', () => {
-    it('챕터 6개와 배포된 샘플 5강을 순서대로 준다', async () => {
+    it('챕터 6개와 배포된 31강(커리큘럼 30강 + 변환 샘플)을 준다', async () => {
       const r = await call('GET', '/api/v1/chapters');
       expect(r.status).toBe(200);
       expect(r.body.map((c: any) => c.title)).toEqual([
@@ -190,20 +239,49 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       const ids = r.body.flatMap((c: any) =>
         c.concepts.flatMap((k: any) => k.lessons.map((l: any) => l.id)),
       );
-      expect(ids.sort()).toEqual(fixtures.map((f) => f.id).sort());
+      expect([...ids].sort()).toEqual([...fixtures.map((f) => f.id), legacy.id].sort());
+      expect(ids.slice(0, 5)).toEqual(order.slice(0, 5));
+      const first = r.body[0].concepts[0].lessons[0];
+      expect(first).toMatchObject({
+        topic: { kind: 'naturals' },
+        visual: 'piano',
+        questionCount: 5,
+      });
+      expect(first).not.toHaveProperty('questions');
+    });
+
+    it('스키마 1 배포본은 v2로 바꿔 배포하고 문제 하나를 만든다', async () => {
+      const v = await call('GET', '/api/v1/lessons/legacy-c-major/versions/1');
+      expect(v.body.lesson).toMatchObject({
+        schemaVersion: 2,
+        topic: { kind: 'chord', root: 0, quality: 'Major' },
+      });
+      expect(v.body.lesson.questions).toHaveLength(1);
+      const row = await prisma.lessonVersion.findFirst({
+        where: { lesson: { slug: 'legacy-c-major' } },
+      });
+      expect(row.schemaVersion).toBe(2);
     });
 
     it('장면 payload와 문제에는 정답·해설이 없다', async () => {
       const v = await call('GET', '/api/v1/lessons/c-major/versions/1');
       expect(v.status).toBe(200);
-      expect(v.body.lesson.quiz).toEqual({
-        prompt: cMajor.quiz.prompt,
-        options: cMajor.quiz.options,
+      expect(v.body.lesson.questions[0]).toEqual({
+        id: 'q1',
+        type: 'choice',
+        prompt: q1.prompt,
+        options: q1.options,
       });
-      expect(JSON.stringify(v.body)).not.toContain(cMajor.quiz.explanation);
+      // 해설 문구는 자막(정리 구간)과 겹칠 수 있으므로 문제 DTO에만 없는지 본다
+      const publicQs = JSON.stringify(v.body.lesson.questions);
+      for (const q of cMajor.questions) expect(publicQs).not.toContain(q.explanation);
+      expect(publicQs).not.toContain('explanation');
+      expect(JSON.stringify(v.body.lesson.questions)).not.toContain('"answer"');
       expect(v.body.checksum).toMatch(/^[0-9a-f]{64}$/u);
       const q = await call('GET', '/api/v1/lessons/c-major/versions/1/questions');
+      expect(q.body.map((x: any) => x.type)).toEqual(cMajor.questions.map((x) => x.type));
       expect(Object.keys(q.body[0]).sort()).toEqual(['id', 'options', 'prompt', 'type']);
+      expect(q.body.find((x: any) => x.type === 'ox').options).toEqual(['맞다 (O)', '아니다 (X)']);
     });
 
     it('없는 버전은 404', async () => {
@@ -215,14 +293,49 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       const q = await questionOf('c-major');
       const before = await prisma.attempt.count();
       const right = await call('POST', '/api/v1/guest/grade', {
-        body: { questionId: q.id, answer: { type: 'choice', index: cMajor.quiz.answer } },
+        body: { questionId: q.id, answer: { type: 'choice', index: q1.answer } },
       });
-      expect(right.body).toMatchObject({ correct: true, explanation: cMajor.quiz.explanation });
+      expect(right.body).toMatchObject({ correct: true, explanation: q1.explanation });
       const wrong = await call('POST', '/api/v1/guest/grade', {
-        body: { questionId: q.id, answer: { type: 'choice', index: (cMajor.quiz.answer + 1) % 4 } },
+        body: { questionId: q.id, answer: { type: 'choice', index: (q1.answer + 1) % 4 } },
       });
       expect(wrong.body.correct).toBe(false);
       expect(await prisma.attempt.count()).toBe(before);
+    });
+
+    it('OX·구성음·최저음 문제도 서버가 채점한다 (30강 전체 150문항)', async () => {
+      let graded = 0;
+      for (const lesson of fixtures) {
+        const qs = await questionsOf(lesson.id);
+        expect(qs).toHaveLength(lesson.questions.length);
+        for (const [i, q] of qs.entries()) {
+          const r = await call('POST', '/api/v1/guest/grade', {
+            body: { questionId: q.id, answer: rightAnswer(lesson.questions[i]!) },
+          });
+          expect(r.body.correct, `${lesson.id} ${q.type}`).toBe(true);
+          graded++;
+        }
+      }
+      expect(graded).toBeGreaterThanOrEqual(150);
+      const wk = fixtures.find((f) => f.id === 'white-keys')!;
+      const live = await questionsOf('white-keys');
+      const oxAt = wk.questions.findIndex((q) => q.type === 'ox');
+      const oxWrong = await call('POST', '/api/v1/guest/grade', {
+        body: {
+          questionId: live[oxAt]!.id,
+          answer: { type: 'ox', value: !(wk.questions[oxAt] as { answer: boolean }).answer },
+        },
+      });
+      expect(oxWrong.body.correct).toBe(false);
+      const setAt = wk.questions.findIndex((q) => q.type === 'pitch-set');
+      const partial = (wk.questions[setAt] as { answer: number[] }).answer.slice(1);
+      const setWrong = await call('POST', '/api/v1/guest/grade', {
+        body: {
+          questionId: live[setAt]!.id,
+          answer: { type: 'pitch-set', notes: partial.map((pc) => 60 + pc) },
+        },
+      });
+      expect(setWrong.body.correct).toBe(false);
     });
 
     it('형식이 다른 답은 400', async () => {
@@ -349,13 +462,13 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
         body: {
           clientAttemptId: wrongId,
           questionId: q.id,
-          answer: { type: 'choice', index: (cMajor.quiz.answer + 1) % 4 },
+          answer: { type: 'choice', index: (q1.answer + 1) % 4 },
         },
       });
       expect(wrong.status).toBe(200);
       expect(wrong.body).toMatchObject({
         correct: false,
-        explanation: cMajor.quiz.explanation,
+        explanation: q1.explanation,
         replayed: false,
         progress: { status: 'started' },
         review: { stage: 0, wrongCount: 1, dueAt: T0.toISOString(), completed: false },
@@ -367,11 +480,26 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
         body: {
           clientAttemptId: randomUUID(),
           questionId: q.id,
-          answer: { type: 'choice', index: cMajor.quiz.answer },
+          answer: { type: 'choice', index: q1.answer },
         },
       });
+      // 다섯 문제를 모두 맞혀야 완료. 같은 시각의 추가 정답은 복습 단계를 더 올리지 않는다
+      expect(right.body).toMatchObject({ correct: true, progress: { status: 'started' } });
+      const qs = await questionsOf('c-major');
+      let last: Res | undefined;
+      for (const [i, other] of qs.entries()) {
+        if (i === 0) continue;
+        last = await call('POST', '/api/v1/attempts', {
+          token: u.token,
+          body: {
+            clientAttemptId: randomUUID(),
+            questionId: other.id,
+            answer: rightAnswer(cMajor.questions[i]!),
+          },
+        });
+      }
       clock.now = () => T0;
-      expect(right.body).toMatchObject({
+      expect(last!.body).toMatchObject({
         correct: true,
         progress: { status: 'completed' },
         review: { stage: 1, dueAt: new Date(T0.getTime() + 60_000 + DAY).toISOString() },
@@ -394,7 +522,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       );
       expect(notYet.body).toEqual([]);
       const me = await call('GET', '/api/v1/me', { token: u.token });
-      expect(me.body.stats).toEqual({ attempts: 2, correct: 1, completedLessons: 1 });
+      expect(me.body.stats).toEqual({ attempts: 6, correct: 5, completedLessons: 1 });
     });
 
     it('같은 시도는 같은 결과(재처리 안 함), 다른 답은 409', async () => {
@@ -441,6 +569,27 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       if (review[0]) expect(review[0].wrongCount).toBe(1);
     });
 
+    it('같은 사용자가 서로 다른 시도를 동시에 보내도 모두 처리한다 (직렬화 충돌을 500으로 내지 않음)', async () => {
+      const u = await signup();
+      const qs = await questionsOf('c-major');
+      const results = await Promise.all(
+        Array.from({ length: 16 }, (_, i) =>
+          call('POST', '/api/v1/attempts', {
+            token: u.token,
+            body: {
+              clientAttemptId: randomUUID(),
+              questionId: qs[0]!.id,
+              answer: { type: 'choice', index: i % 4 },
+            },
+          }),
+        ),
+      );
+      expect(results.map((r) => r.status)).toEqual(Array(16).fill(200));
+      expect(await prisma.attempt.count({ where: { userId: u.id } })).toBe(16);
+      const review = await prisma.reviewItem.findFirstOrThrow({ where: { userId: u.id } });
+      expect(review.wrongCount).toBe(12);
+    });
+
     it('다른 사용자의 기록은 보이지 않는다', async () => {
       const a = await signup();
       const b = await signup();
@@ -483,15 +632,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
         body: { status: 'completed' },
       });
       expect(cheat.status).toBe(400);
-      const q = await questionOf('c-major');
-      await call('POST', '/api/v1/attempts', {
-        token: u.token,
-        body: {
-          clientAttemptId: randomUUID(),
-          questionId: q.id,
-          answer: { type: 'choice', index: cMajor.quiz.answer },
-        },
-      });
+      await solveAll(u.token, cMajor);
       const again = await call('PUT', `/api/v1/progress/${v.body.versionId}`, {
         token: u.token,
         body: { status: 'started' },
@@ -526,7 +667,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
         body: {
           clientAttemptId: randomUUID(),
           questionId: own.id,
-          answer: { type: 'choice', index: (cMajor.quiz.answer + 1) % 4 },
+          answer: { type: 'choice', index: (q1.answer + 1) % 4 },
         },
       });
       expect(ok.body.review).toMatchObject({ stage: 0, conceptId: cm.body.conceptId });
@@ -538,10 +679,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       id: 'd-minor-test',
       title: 'D 마이너 코드',
       chapter: 1,
-      root: 2,
-      type: 'Minor',
-      visual: 'piano',
-      dir: 1,
+      topic: { kind: 'chord', root: 2, quality: 'Minor' },
     };
 
     it('권한: 토큰 없음 401, 학습자 403', async () => {
@@ -670,7 +808,7 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       const id = 'e-minor-broken';
       const created = await call('POST', '/api/v1/admin/lessons', {
         token,
-        body: { ...input, id, root: 4 },
+        body: { ...input, id, topic: { ...input.topic, root: 4 } },
       });
       const draft = structuredClone(created.body.draft);
       draft.steps[2].notes = [64, 67, 70];
@@ -712,9 +850,35 @@ describe.skipIf(!DB)('API 통합 (PostgreSQL)', () => {
       ).rejects.toThrow();
     });
 
+    it('복구 점검: 정상 DB는 문제 0건, 배포본이 바뀌면 checksum 불일치를 잡는다', async () => {
+      const { verifyRestore } = await import('./ops/verify-restore.js');
+      const ok = await verifyRestore(prisma);
+      expect(ok.problems).toEqual([]);
+      expect(ok.counts.lesson_versions).toBe(ok.versions);
+      expect(ok.counts.questions).toBeGreaterThanOrEqual(150);
+      expect(Object.keys(ok.counts)).toHaveLength(13);
+
+      // 트리거를 잠시 끈 트랜잭션 안에서 배포본을 바꾸고, 점검 뒤 되돌린다
+      const v = await prisma.lessonVersion.findFirstOrThrow({
+        where: { lesson: { slug: 'c-major' } },
+      });
+      const report = await prisma
+        .$transaction(async (tx: any) => {
+          await tx.$executeRawUnsafe(
+            'ALTER TABLE lesson_versions DISABLE TRIGGER lesson_versions_immutable',
+          );
+          await tx.$executeRaw`UPDATE lesson_versions SET checksum = ${'0'.repeat(64)} WHERE id = ${v.id}::uuid`;
+          const r = await verifyRestore(tx);
+          throw Object.assign(new Error('rollback'), { report: r });
+        })
+        .catch((e: { report?: unknown }) => e.report as { problems: string[] });
+      expect(report.problems).toEqual([`checksum 불일치: lesson_versions ${v.id}`]);
+      expect((await verifyRestore(prisma)).problems).toEqual([]);
+    });
+
     it('시드를 다시 돌려도 내용이 같으면 새 버전을 만들지 않는다', async () => {
       const { importLessons } = await import('./content/importer.js');
-      const again = await importLessons(prisma, fixtures);
+      const again = await importLessons(prisma, [...fixtures, legacy]);
       expect(again.every((r) => r.action === 'unchanged' && r.version === 1)).toBe(true);
     });
   });

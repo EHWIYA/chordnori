@@ -39,6 +39,7 @@ function assertValidInput(item: ReviewState | null, attempt: ReviewAttempt, now:
  * 채점 결과 하나를 복습 상태에 반영한다 (명세 L09).
  * - 오답: stage 0, 즉시 복습. 복습 기록이 없으면 새로 만든다.
  * - 정답: 1/3/7/14/30일 뒤로 미루고, stage 5에서 맞히면 종료한다.
+ * - 예정 시각 전 정답은 단계를 바꾸지 않는다 (한 강의 여러 문제를 연달아 맞혀도 한 단계).
  * - 복습 기록이 없는데 맞히면 복습 대상이 아니므로 null.
  * - 직전과 같은 attemptId는 무시하고 기존 상태를 그대로 돌려준다.
  */
@@ -64,6 +65,8 @@ export function transition(
   }
   if (!item) return null;
   if (item.completed) return { ...item, ...base };
+  // 예정 시각 전 정답은 간격을 채우지 않았으므로 단계를 올리지 않는다
+  if (item.dueAt !== null && Date.parse(item.dueAt) > now.getTime()) return { ...item, ...base };
   if (item.stage === MAX_STAGE) {
     return { ...item, ...base, completed: true, dueAt: null };
   }
