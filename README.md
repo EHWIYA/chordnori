@@ -4,13 +4,14 @@
 
 ## 상태
 
-5단계(모바일 앱) 코드 완료, 실기기 확인 대기. 웹·모바일 Learn은 게스트(기기 저장)와 회원(서버 저장)을 모두 지원하고, Studio에서 검수한 강의를 배포하면 Learn에 바로 나타납니다. 채점은 항상 서버가 합니다.
+6단계(출시 콘텐츠 30강·150문항, 접근성 QA) 완료, 사람 검수 대기. 웹·모바일 Learn은 게스트(기기 저장)와 회원(서버 저장)을 모두 지원하고, 강의마다 객관식·OX·구성음·최저음 문제 5개를 풉니다. Studio에서 검수한 강의를 배포하면 Learn에 바로 나타나고, 채점은 항상 서버가 합니다.
 
 - 1단계 결과: [docs/qa/1단계-엔진.md](docs/qa/1단계-엔진.md)
 - 2단계 결과: [docs/qa/2단계-콘텐츠엔진.md](docs/qa/2단계-콘텐츠엔진.md)
 - 3단계 결과: [docs/qa/3단계-웹Learn.md](docs/qa/3단계-웹Learn.md)
 - 4단계 결과: [docs/qa/4단계-API-Studio.md](docs/qa/4단계-API-Studio.md) · API 계약: [docs/api/README.md](docs/api/README.md)
 - 5단계 결과: [docs/qa/5단계-모바일.md](docs/qa/5단계-모바일.md)
+- 6단계 결과: [docs/qa/6단계-콘텐츠-접근성.md](docs/qa/6단계-콘텐츠-접근성.md) · 문항표: [docs/qa/6단계-문항표.md](docs/qa/6단계-문항표.md)
 
 ## 구조
 

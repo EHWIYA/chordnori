@@ -38,10 +38,16 @@ export function Piano({ notes, bass, labels, start, mini, onKey, label = '건반
           </button>
         );
       });
-  return (
-    <div className={`piano${mini ? ' mini' : ''}`} role="group" aria-label={label}>
+  const board = (
+    <div
+      className={`piano${mini ? ' mini' : ''}${interactive ? ' interactive' : ''}`}
+      role="group"
+      aria-label={label}
+    >
       {render(false)}
       {render(true)}
     </div>
   );
+  // 누르는 건반은 좁은 화면에서 흰건반 44px을 지키고 가로로 넘긴다 (WCAG 2.5.5 목표 크기)
+  return interactive ? <div className="pianoscroll">{board}</div> : board;
 }

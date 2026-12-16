@@ -6,7 +6,7 @@ export const C = colors;
 
 export const ui = StyleSheet.create({
   screen: { padding: 18, paddingBottom: 40, gap: 16 },
-  eyebrow: { fontSize: 12, fontWeight: '800', letterSpacing: 1, color: C.purple },
+  eyebrow: { fontSize: 12, fontWeight: '800', letterSpacing: 1, color: C.purpleText },
   h1: { fontSize: 26, fontWeight: '800', color: C.ink },
   h2: { fontSize: 19, fontWeight: '800', color: C.ink },
   body: { fontSize: 15, color: C.ink, lineHeight: 22 },
