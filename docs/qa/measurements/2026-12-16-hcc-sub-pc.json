@@ -1,0 +1,144 @@
+{
+  "measuredAt": "2026-12-16T10:52:36.370Z",
+  "machine": {
+    "host": "HCC-SUB-PC",
+    "cpu": "AMD Ryzen 5 3600 6-Core Processor              ",
+    "cores": 12,
+    "memGb": 16,
+    "node": "v26.14.0"
+  },
+  "target": "local",
+  "api": [
+    {
+      "name": "GET /health",
+      "n": 100,
+      "concurrency": 4,
+      "firstMs": 5,
+      "p50Ms": 2.1,
+      "p95Ms": 4.5,
+      "maxMs": 20.1
+    },
+    {
+      "name": "GET /chapters",
+      "n": 100,
+      "concurrency": 4,
+      "firstMs": 74.7,
+      "p50Ms": 15.4,
+      "p95Ms": 23.4,
+      "maxMs": 31.7
+    },
+    {
+      "name": "GET /lessons/c-major/versions/1",
+      "n": 100,
+      "concurrency": 4,
+      "firstMs": 11,
+      "p50Ms": 4,
+      "p95Ms": 8.1,
+      "maxMs": 18.1
+    },
+    {
+      "name": "POST /guest/grade",
+      "n": 200,
+      "concurrency": 8,
+      "firstMs": 15.3,
+      "p50Ms": 5.7,
+      "p95Ms": 8.4,
+      "maxMs": 11.1
+    },
+    {
+      "name": "POST /attempts (한 명이 1개씩)",
+      "n": 50,
+      "concurrency": 1,
+      "firstMs": 40.1,
+      "p50Ms": 14.9,
+      "p95Ms": 16.2,
+      "maxMs": 18.9
+    },
+    {
+      "name": "POST /attempts (한 명이 동시 8개)",
+      "n": 200,
+      "concurrency": 8,
+      "firstMs": 15.1,
+      "p50Ms": 97.4,
+      "p95Ms": 103.4,
+      "maxMs": 127.3
+    }
+  ],
+  "lighthouse": [
+    {
+      "url": "/",
+      "preset": "mobile",
+      "scores": {
+        "performance": 99,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 1958,
+      "tbtMs": 6,
+      "cls": 0,
+      "transferKb": 182,
+      "shifts": [],
+      "below90": []
+    },
+    {
+      "url": "/",
+      "preset": "desktop",
+      "scores": {
+        "performance": 95,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 445,
+      "tbtMs": 0,
+      "cls": 0,
+      "transferKb": 182,
+      "shifts": [
+        {
+          "score": 0,
+          "node": "div.layout > main#main > header.top > span.tag"
+        }
+      ],
+      "below90": ["speed-index: 2.3 s (50)"]
+    },
+    {
+      "url": "/#/shorts/c-major",
+      "preset": "mobile",
+      "scores": {
+        "performance": 97,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 2123,
+      "tbtMs": 0,
+      "cls": 0,
+      "transferKb": 184,
+      "shifts": [],
+      "below90": ["first-contentful-paint: 1.8 s (88)"]
+    },
+    {
+      "url": "/#/shorts/c-major",
+      "preset": "desktop",
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "lcpMs": 451,
+      "tbtMs": 0,
+      "cls": 0,
+      "transferKb": 184,
+      "shifts": [
+        {
+          "score": 0,
+          "node": "div.layout > main#main > header.top > span.tag"
+        }
+      ],
+      "below90": []
+    }
+  ],
+  "tool": "lighthouse@13.8.0"
+}
