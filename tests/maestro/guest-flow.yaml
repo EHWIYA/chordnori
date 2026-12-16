@@ -1,0 +1,30 @@
+# 모바일 게스트 핵심 흐름 (명세 9장 Maestro). 개발 빌드를 설치한 기기·에뮬레이터에서:
+#   maestro test tests/maestro/guest-flow.yaml
+# API는 앱의 EXPO_PUBLIC_API_URL(기본 운영)에 샘플 5강이 배포돼 있어야 한다.
+appId: kr.iwhya.chordnori
+---
+- launchApp:
+    clearState: true
+- assertVisible: '음악을 이해하는 시간'
+- tapOn: '▶ 학습 시작하기'
+- assertVisible: 'C 메이저 코드'
+- tapOn: '▶ 재생'
+- assertVisible: 'Ⅱ 일시정지'
+- tapOn: 'Ⅱ 일시정지'
+- tapOn: '퀴즈 도전 →'
+- tapOn: 'C · E♭ · G'
+- assertVisible: '오답이에요. 다시 확인해 보세요.'
+- tapOn: '오답노트에 저장됨 · 닫기'
+- tapOn: '복습'
+- assertVisible: '지금 복습 가능'
+- assertVisible: '오답 1회 · 복습 단계 0 / 5'
+- tapOn: 'C 메이저 코드 다시 풀기'
+- tapOn: 'C · E · G'
+- assertVisible: '정답입니다!'
+- tapOn: '학습 완료 · 닫기'
+- assertVisible: '복습 단계 1 / 5'
+- tapOn: '실습'
+- tapOn: '1전위'
+- assertVisible: 'C Major / E'
+- tapOn: '마이'
+- assertVisible: '1 / 5'

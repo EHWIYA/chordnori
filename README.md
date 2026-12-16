@@ -4,12 +4,13 @@
 
 ## 상태
 
-4단계(Studio·API·인증) 완료. 웹 Learn은 게스트(브라우저 저장)와 회원(서버 저장)을 모두 지원하고, Studio에서 검수한 강의를 배포하면 Learn에 바로 나타납니다. 채점은 항상 서버가 합니다.
+5단계(모바일 앱) 코드 완료, 실기기 확인 대기. 웹·모바일 Learn은 게스트(기기 저장)와 회원(서버 저장)을 모두 지원하고, Studio에서 검수한 강의를 배포하면 Learn에 바로 나타납니다. 채점은 항상 서버가 합니다.
 
 - 1단계 결과: [docs/qa/1단계-엔진.md](docs/qa/1단계-엔진.md)
 - 2단계 결과: [docs/qa/2단계-콘텐츠엔진.md](docs/qa/2단계-콘텐츠엔진.md)
 - 3단계 결과: [docs/qa/3단계-웹Learn.md](docs/qa/3단계-웹Learn.md)
 - 4단계 결과: [docs/qa/4단계-API-Studio.md](docs/qa/4단계-API-Studio.md) · API 계약: [docs/api/README.md](docs/api/README.md)
+- 5단계 결과: [docs/qa/5단계-모바일.md](docs/qa/5단계-모바일.md)
 
 ## 구조
 
@@ -21,7 +22,7 @@ apps/
   api/      서버 (NestJS + Prisma + PostgreSQL)
 packages/
   content-schema  music-engine  quiz-engine  review-engine  content-engine
-  visual-engine   audio-engine  design-tokens  api-client
+  visual-engine   audio-engine  design-tokens  api-client  guest-model
 contents/  infra/  docs/  tests/
 ```
 

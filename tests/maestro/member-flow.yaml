@@ -1,0 +1,27 @@
+# 모바일 회원 흐름: 가입 → 서버 채점 → 앱 재시작 뒤 로그인 유지(SecureStore) → 로그아웃.
+#   maestro test -e EMAIL=member-$(date +%s)@example.test tests/maestro/member-flow.yaml
+appId: kr.iwhya.chordnori
+---
+- launchApp:
+    clearState: true
+- tapOn: '마이'
+- tapOn: '회원가입'
+- tapOn: '이메일'
+- inputText: ${EMAIL}
+- tapOn: '비밀번호'
+- inputText: 'member-pass-1234'
+- tapOn: '가입하기'
+- assertVisible: '● 회원 학습'
+- tapOn: '숏츠'
+- tapOn: '퀴즈 도전 →'
+- tapOn: 'C · E♭ · G'
+- assertVisible: '채점과 기록은 서버에 저장됩니다.'
+- tapOn: '오답노트에 저장됨 · 닫기'
+- stopApp
+- launchApp
+- assertVisible: '● 회원 학습'
+- tapOn: '복습'
+- assertVisible: '오답 1회 · 복습 단계 0 / 5'
+- tapOn: '마이'
+- tapOn: '로그아웃'
+- assertVisible: '● 게스트 학습'
