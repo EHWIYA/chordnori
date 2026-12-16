@@ -17,6 +17,7 @@
     "@chordnori/content-engine": "workspace:*",
     "@chordnori/content-schema": "workspace:*",
     "@chordnori/design-tokens": "workspace:*",
+    "@chordnori/guest-model": "workspace:*",
     "@chordnori/music-engine": "workspace:*",
     "@chordnori/review-engine": "workspace:*",
     "@chordnori/visual-engine": "workspace:*",

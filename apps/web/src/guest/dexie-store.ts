@@ -1,6 +1,11 @@
 import Dexie from 'dexie';
 import type { Table } from 'dexie';
-import type { AttemptRecord, GuestStore, ProgressRecord, ReviewRecord } from './store.js';
+import type {
+  AttemptRecord,
+  GuestStore,
+  ProgressRecord,
+  ReviewRecord,
+} from '@chordnori/guest-model';
 
 /** 게스트 IndexedDB. 스키마를 바꾸면 version을 올리고 upgrade를 쓴다. */
 class GuestDb extends Dexie {

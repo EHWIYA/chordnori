@@ -2,8 +2,8 @@ import { isDue } from '@chordnori/review-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, useLearner } from '../api.js';
 import { DexieStore } from '../guest/dexie-store.js';
-import { markStarted, submitAnswer, summary } from '../guest/model.js';
-import type { Summary } from '../guest/model.js';
+import { markStarted, submitAnswer, summary } from '@chordnori/guest-model';
+import type { Summary } from '@chordnori/guest-model';
 
 /**
  * 학습 기록 조회·저장. 게스트는 이 브라우저(IndexedDB)에 쓰고 채점만 서버에 묻는다.
