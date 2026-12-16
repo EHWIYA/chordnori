@@ -4,11 +4,12 @@
 
 ## 상태
 
-3단계(웹 Learn·게스트 저장소) 진행 중. 로그인 없이 숏츠·실습·퀴즈·복습을 브라우저에서 쓸 수 있습니다.
+4단계(Studio·API·인증) 완료. 웹 Learn은 게스트(브라우저 저장)와 회원(서버 저장)을 모두 지원하고, Studio에서 검수한 강의를 배포하면 Learn에 바로 나타납니다. 채점은 항상 서버가 합니다.
 
 - 1단계 결과: [docs/qa/1단계-엔진.md](docs/qa/1단계-엔진.md)
 - 2단계 결과: [docs/qa/2단계-콘텐츠엔진.md](docs/qa/2단계-콘텐츠엔진.md)
 - 3단계 결과: [docs/qa/3단계-웹Learn.md](docs/qa/3단계-웹Learn.md)
+- 4단계 결과: [docs/qa/4단계-API-Studio.md](docs/qa/4단계-API-Studio.md) · API 계약: [docs/api/README.md](docs/api/README.md)
 
 ## 구조
 
@@ -31,8 +32,10 @@ contents/  infra/  docs/  tests/
 ```bash
 nvm use
 pnpm install
-pnpm check      # lint · typecheck · test · build
-pnpm e2e        # 웹 Learn e2e (pnpm check로 빌드한 뒤, 처음 한 번 pnpm exec playwright install chromium-headless-shell)
+pnpm db:up      # 로컬 PostgreSQL 18.7 (127.0.0.1:55432, 테스트용 DB chordnori_test·chordnori_e2e 포함)
+pnpm check      # lint · typecheck · test · build (TEST_DATABASE_URL이 있으면 API 통합 테스트도)
+pnpm e2e        # Learn·Studio e2e: api·web·studio를 띄우고 chordnori_e2e DB를 초기화해 확인
+                # (pnpm check로 빌드한 뒤, 처음 한 번 pnpm exec playwright install chromium-headless-shell)
 ```
 
 호환성 확인 결과: [docs/qa/0단계-호환성.md](docs/qa/0단계-호환성.md)
