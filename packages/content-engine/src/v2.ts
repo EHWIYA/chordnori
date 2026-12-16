@@ -986,6 +986,14 @@ export function sceneLabel(t: Topic, notes: readonly number[]): string {
     return voiced.slice(0, notes.length).join(JOIN);
   }
   if (t.kind === 'scale') return scale(R(t.root), t.mode).slice(0, notes.length).join(JOIN);
+  if (t.kind === 'progression' || t.kind === 'diatonic') {
+    const degrees = t.kind === 'progression' ? t.degrees : [1, 2, 3, 4, 5, 6, 7];
+    const names = degrees.map((d) => {
+      const c = diatonicChord(t.root, d);
+      return chordSymbol(c.root, c.quality);
+    });
+    return names.slice(0, notes.length).join(t.kind === 'progression' ? ' → ' : JOIN);
+  }
   return notes.map((m) => R(m)).join(JOIN);
 }
 

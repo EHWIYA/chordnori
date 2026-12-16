@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-12-16T10:38:53.181Z",
+  "machine": {
+    "host": "nasiwh",
+    "cpu": "Intel(R) N150",
+    "cores": 4,
+    "memGb": 15,
+    "node": "v26.14.0"
+  },
+  "target": "remote",
+  "api": [
+    {
+      "name": "GET /health",
+      "n": 100,
+      "concurrency": 4,
+      "firstMs": 326.2,
+      "p50Ms": 97.5,
+      "p95Ms": 138.1,
+      "maxMs": 291.4
+    }
+  ],
+  "lighthouse": [],
+  "tool": null
+}

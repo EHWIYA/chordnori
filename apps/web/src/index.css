@@ -142,7 +142,8 @@ nav {
 .main {
   width: 100%;
   max-width: 1450px;
-  margin: auto;
+  /* 가로만 가운데. 세로 auto는 로딩 중 짧은 화면을 가운데 두었다가 위로 밀어 CLS 0.22를 냈다 */
+  margin: 0 auto;
   padding: 25px 38px 50px;
   min-width: 0;
 }

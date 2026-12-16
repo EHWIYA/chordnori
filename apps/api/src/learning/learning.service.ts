@@ -61,6 +61,8 @@ export class LearningService {
   /**
    * 채점 트랜잭션 (명세 6장): 시도 고유 저장 → 채점 → 진도·복습 갱신.
    * 같은 clientAttemptId·같은 요청은 처음 결과를, 다른 요청은 409.
+   * 고치는 행(시도·진도·복습)은 모두 그 사용자 것이라, 사용자별 advisory lock으로 한 줄로 세우고
+   * READ COMMITTED로 돈다. Serializable은 잠금을 기다리는 동안 옛 스냅샷을 잡아 충돌이 반복됐다 (7단계 측정).
    * conceptId를 주면(복습 경로) 그 개념의 문제만 받는다.
    */
   submit(userId: string, body: unknown, conceptId?: string) {
@@ -68,7 +70,7 @@ export class LearningService {
     const now = this.clock.now();
     return withRetry(() =>
       this.prisma.$transaction((tx) => this.submitTx(tx, userId, input, now, conceptId), {
-        isolationLevel: 'Serializable',
+        isolationLevel: 'ReadCommitted',
       }),
     );
   }
@@ -80,6 +82,8 @@ export class LearningService {
     now: Date,
     conceptId: string | undefined,
   ) {
+    // 같은 사용자의 제출을 하나씩 처리한다. 첫 문장이어야 이후 읽기가 앞 제출의 결과를 본다
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
     const prev = await tx.attempt.findUnique({
       where: { userId_clientAttemptId: { userId, clientAttemptId: input.clientAttemptId } },
       include: { question: { include: { lessonVersion: true } } },
