@@ -11,5 +11,5 @@ permissions:
     skills: false
 
 overrides:
-  # react-native 0.88.1(Expo SDK 58 지정)과 같은 버전으로 맞춘다
-  '@react-native/metro-config': 0.88.1
+  # react-native(Expo SDK 58 지정 0.88.2)와 같은 버전으로 맞춘다
+  '@react-native/metro-config': 0.88.2

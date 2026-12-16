@@ -18,6 +18,7 @@ coverage/
 .expo/
 apps/mobile/android/
 apps/mobile/ios/
+apps/mobile/dist-export/
 
 # prisma generated client
 apps/api/src/generated/
