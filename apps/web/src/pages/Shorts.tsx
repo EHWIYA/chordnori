@@ -8,12 +8,12 @@ import { playNow } from '../audio/tone-output.js';
 import { StageCircle } from '../components/Circle.js';
 import { Heading, LessonCard } from '../components/LessonCard.js';
 import { Piano } from '../components/Piano.js';
-import { LESSONS, findLesson } from '../content/lessons.js';
+import type { PublicLesson } from '@chordnori/content-schema';
+import { useFindLesson, useLessonPayload, useLessons } from '../content/lessons.js';
 import type { LessonView } from '../content/lessons.js';
-import { useMarkStarted } from '../guest/queries.js';
+import { useCompleted, useMarkStarted } from '../learn/queries.js';
 import { END_MS, formatClock, usePlayer } from '../player/usePlayer.js';
 import { go, useUi } from '../state.js';
-import { useCompleted } from './Home.js';
 
 /** 장면의 큰 글자: 건반은 지금까지 쌓인 구성음, 5도권은 지나온 조성. */
 function bigText(view: LessonView, notes: readonly number[]) {
@@ -29,14 +29,55 @@ function bigText(view: LessonView, notes: readonly number[]) {
 }
 
 export function Shorts({ id }: { id: string | null }) {
-  const view = findLesson(id) ?? LESSONS[0]!;
-  const l = view.lesson;
+  const LESSONS = useLessons();
+  const view = useFindLesson()(id) ?? LESSONS[0];
+  const payload = useLessonPayload(view?.lesson.id ?? '', view?.lesson.version ?? 0);
+  if (!view) return <div className="empty">아직 배포된 강의가 없습니다.</div>;
+  if (payload.isError) {
+    return (
+      <div className="empty" role="alert">
+        강의를 불러오지 못했습니다.{' '}
+        <button type="button" className="link" onClick={() => void payload.refetch()}>
+          다시 시도
+        </button>
+      </div>
+    );
+  }
+  if (!payload.data)
+    return (
+      <div className="empty" aria-busy="true">
+        강의를 불러오는 중…
+      </div>
+    );
+  return (
+    <ShortsPlayer
+      key={`${view.lesson.id}@${view.lesson.version}`}
+      view={view}
+      l={payload.data.lesson}
+      others={LESSONS}
+    />
+  );
+}
+
+function ShortsPlayer({
+  view,
+  l,
+  others,
+}: {
+  view: LessonView;
+  l: PublicLesson;
+  others: readonly LessonView[];
+}) {
   const completed = useCompleted();
   const started = useMarkStarted();
   const notify = useUi((s) => s.notify);
   const openQuiz = useUi((s) => s.openQuiz);
   const setPractice = useUi((s) => s.setPractice);
-  const onPlay = useCallback(() => started.mutate(l), [started, l]);
+  const target = view.lesson;
+  const onPlay = useCallback(
+    () => started.mutate({ id: target.id, version: target.version, versionId: target.versionId }),
+    [started, target],
+  );
   const { timeMs, playing, scene, play, pause, seek } = usePlayer(l, onPlay);
 
   const hear = () =>
@@ -147,9 +188,11 @@ export function Shorts({ id }: { id: string | null }) {
               <h2>다른 학습</h2>
             </div>
             <div className="lessons two">
-              {LESSONS.filter((v) => v.lesson.id !== l.id).map((v) => (
-                <LessonCard key={v.lesson.id} view={v} done={completed.has(v.lesson.id)} />
-              ))}
+              {others
+                .filter((v) => v.lesson.id !== l.id)
+                .map((v) => (
+                  <LessonCard key={v.lesson.id} view={v} done={completed.has(v.lesson.id)} />
+                ))}
             </div>
           </section>
         </div>

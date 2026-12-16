@@ -654,6 +654,32 @@ select {
   border-radius: 16px;
   color: var(--muted);
 }
+.authform label {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.authform input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 400;
+  background: #fff;
+  color: var(--ink);
+}
+.authform input:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 1px;
+}
+.formerror {
+  margin: 10px 0 0;
+  color: var(--wrong);
+  font-size: 14px;
+}
 .reviewrow {
   display: flex;
   align-items: center;

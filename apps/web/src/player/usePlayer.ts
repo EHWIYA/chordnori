@@ -1,6 +1,6 @@
 import { stepEvents } from '@chordnori/audio-engine';
 import { sceneAt } from '@chordnori/content-engine';
-import type { Lesson } from '@chordnori/content-schema';
+import type { PublicLesson } from '@chordnori/content-schema';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audio } from '../audio/tone-output.js';
 import { useUi } from '../state.js';
@@ -11,7 +11,10 @@ export const END_MS = 45_000;
  * 45초 숏츠 재생기. 시간은 단조 시계(performance.now)로 재고 장면은 content-engine의 sceneAt으로 정한다.
  * 재생 중 장면이 바뀌면 그 장면의 음을 울린다. 정지·탐색·화면 숨김 때 예약된 음을 정리한다.
  */
-export function usePlayer(lesson: Lesson, onPlay: () => void) {
+export function usePlayer(
+  lesson: Pick<PublicLesson, 'id' | 'version' | 'steps' | 'visual'>,
+  onPlay: () => void,
+) {
   const [timeMs, setTimeMs] = useState(0);
   const [playing, setPlaying] = useState(false);
   const origin = useRef(0);

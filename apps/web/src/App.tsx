@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
+import { bootAuth, useAuth } from './api.js';
 import { NavIcon } from './components/Icons.js';
+import { useCatalog } from './content/lessons.js';
 import { QuizDialog } from './components/QuizDialog.js';
 import { Home } from './pages/Home.js';
 import { Me } from './pages/Me.js';
@@ -20,6 +23,11 @@ export function App() {
   const { page, param } = useRoute();
   const toast = useUi((s) => s.toast);
   const title = NAV.find(([p]) => p === page)![1];
+  const { ready, session } = useAuth();
+  const catalog = useCatalog();
+  useEffect(() => {
+    void bootAuth();
+  }, []);
 
   return (
     <div className="layout">
@@ -65,13 +73,34 @@ export function App() {
             </span>
             chordnori.
           </span>
-          <span className="tag">● 게스트 학습</span>
+          <span className="tag">{session ? '● 회원 학습' : '● 게스트 학습'}</span>
         </header>
-        {page === 'home' && <Home />}
-        {page === 'shorts' && <Shorts id={param} />}
-        {page === 'practice' && <Practice />}
-        {page === 'review' && <Review />}
-        {page === 'me' && <Me />}
+        {!ready || catalog.isPending ? (
+          <div className="empty" aria-busy="true">
+            강의를 불러오는 중…
+          </div>
+        ) : catalog.isError ? (
+          <div className="empty" role="alert">
+            서버에 연결할 수 없습니다.
+            <br />
+            <button
+              type="button"
+              className="btn primary"
+              style={{ marginTop: 14 }}
+              onClick={() => void catalog.refetch()}
+            >
+              다시 시도
+            </button>
+          </div>
+        ) : (
+          <>
+            {page === 'home' && <Home />}
+            {page === 'shorts' && <Shorts id={param} />}
+            {page === 'practice' && <Practice />}
+            {page === 'review' && <Review />}
+            {page === 'me' && <Me />}
+          </>
+        )}
       </main>
       <QuizDialog />
       <div className="toast" role="status" aria-live="polite" hidden={!toast}>

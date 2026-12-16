@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { findLesson } from '../content/lessons.js';
-import { useSubmitAnswer } from '../guest/queries.js';
+import { useAuth } from '../api.js';
+import { useFindLesson, useLessonPayload, useQuestions } from '../content/lessons.js';
+import { useSubmitAnswer } from '../learn/queries.js';
 import { useUi } from '../state.js';
 
-/** 퀴즈 창. 열 때마다 시도 ID를 하나 만들어 같은 시도가 두 번 기록되지 않게 한다. */
+/** 퀴즈 창. 열 때마다 시도 ID를 하나 만들어 같은 시도가 두 번 기록되지 않게 한다. 채점은 항상 서버가 한다. */
 export function QuizDialog() {
   const quiz = useUi((s) => s.quiz);
   const close = useUi((s) => s.closeQuiz);
   const notify = useUi((s) => s.notify);
+  const member = useAuth((s) => Boolean(s.session));
   const ref = useRef<HTMLDialogElement>(null);
-  const view = findLesson(quiz?.lessonId);
+  const view = useFindLesson()(quiz?.lessonId);
+  const target = view?.lesson;
+  const payload = useLessonPayload(target?.id ?? '', target?.version ?? 0);
+  const questions = useQuestions(target?.id, target?.version);
   const attemptId = useMemo(() => (quiz ? crypto.randomUUID() : ''), [quiz]);
   const [choice, setChoice] = useState<number | null>(null);
   const submit = useSubmitAnswer();
@@ -25,16 +30,41 @@ export function QuizDialog() {
     if (!quiz && d.open) d.close();
   }, [quiz]); // 창을 열고 닫을 때만 실행한다
 
-  if (!view) return <dialog ref={ref} className="quiz" onClose={close} />;
-  const q = view.lesson.quiz;
+  const question = questions.data?.[0];
+  if (!target || !question || !payload.data) {
+    return (
+      <dialog ref={ref} className="quiz" aria-label="퀴즈" onClose={close}>
+        <div className="card" aria-busy={!questions.isError}>
+          {questions.isError || payload.isError
+            ? '문제를 불러오지 못했습니다.'
+            : '문제를 불러오는 중…'}
+          <button type="button" className="btn full" style={{ marginTop: 12 }} onClick={close}>
+            닫기
+          </button>
+        </div>
+      </dialog>
+    );
+  }
   const result = submit.data;
 
   const answer = (i: number) => {
     if (submit.isPending || result) return;
     setChoice(i);
     submit.mutate(
-      { clientAttemptId: attemptId, lesson: view.lesson, choice: i },
-      { onError: () => notify('기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.') },
+      {
+        clientAttemptId: attemptId,
+        lesson: { id: target.id, version: target.version, versionId: target.versionId },
+        conceptId: payload.data.conceptId,
+        questionId: question.id,
+        choice: i,
+        reviewing: Boolean(quiz?.reviewing),
+      },
+      {
+        onError: () => {
+          setChoice(null);
+          notify('채점하지 못했습니다. 연결을 확인하고 다시 골라 주세요.');
+        },
+      },
     );
   };
 
@@ -48,10 +78,10 @@ export function QuizDialog() {
           </button>
         </div>
         <h2 id="quiz-title" style={{ margin: '12px 0' }}>
-          {q.prompt}
+          {question.prompt}
         </h2>
         <div className="steps">
-          {q.options.map((o, i) => {
+          {question.options.map((o, i) => {
             const cls = result ? (i === choice ? (result.correct ? 'correct' : 'wrong') : '') : '';
             return (
               <button
@@ -87,7 +117,9 @@ export function QuizDialog() {
           </>
         )}
         <p className="muted fineprint">
-          게스트 학습은 이 기기에서 채점하며, 기록은 이 브라우저에만 저장됩니다.
+          {member
+            ? '채점과 기록은 서버에 저장됩니다.'
+            : '채점은 서버가 하고, 게스트 기록은 이 브라우저에만 저장됩니다.'}
         </p>
       </div>
     </dialog>

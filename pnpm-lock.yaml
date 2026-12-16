@@ -218,12 +218,21 @@ importers:
 
   apps/api:
     dependencies:
+      '@chordnori/content-engine':
+        specifier: workspace:*
+        version: link:../../packages/content-engine
       '@chordnori/content-schema':
         specifier: workspace:*
         version: link:../../packages/content-schema
       '@chordnori/music-engine':
         specifier: workspace:*
         version: link:../../packages/music-engine
+      '@chordnori/quiz-engine':
+        specifier: workspace:*
+        version: link:../../packages/quiz-engine
+      '@chordnori/review-engine':
+        specifier: workspace:*
+        version: link:../../packages/review-engine
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -261,6 +270,9 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@chordnori/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@nestjs/cli':
         specifier: 12.0.15
         version: 12.0.15(@types/node@26.6.11)(prettier@3.10.2)
@@ -325,6 +337,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@chordnori/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@chordnori/content-schema':
         specifier: workspace:*
         version: link:../../packages/content-schema
@@ -368,6 +383,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@chordnori/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@chordnori/audio-engine':
         specifier: workspace:*
         version: link:../../packages/audio-engine
@@ -383,9 +401,6 @@ importers:
       '@chordnori/music-engine':
         specifier: workspace:*
         version: link:../../packages/music-engine
-      '@chordnori/quiz-engine':
-        specifier: workspace:*
-        version: link:../../packages/quiz-engine
       '@chordnori/review-engine':
         specifier: workspace:*
         version: link:../../packages/review-engine

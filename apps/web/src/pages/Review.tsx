@@ -1,13 +1,13 @@
-import { isDue } from '@chordnori/review-engine';
 import { Heading } from '../components/LessonCard.js';
-import { findLesson } from '../content/lessons.js';
-import { useReviews } from '../guest/queries.js';
+import { useFindLesson } from '../content/lessons.js';
+import { reviewIsDue as isDue, useReviews } from '../learn/queries.js';
 import { go, useUi } from '../state.js';
 
 const dueLabel = (iso: string) =>
   `${new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} 예정`;
 
 export function Review() {
+  const findLesson = useFindLesson();
   const { data } = useReviews();
   const openQuiz = useUi((s) => s.openQuiz);
   const now = new Date();
@@ -50,12 +50,12 @@ export function Review() {
             {active.map((r) => {
               const now_ = isDue(r, now);
               return (
-                <li key={r.conceptKey} className="reviewrow">
+                <li key={r.key} className="reviewrow">
                   <div>
                     <span className={`label${now_ ? ' done' : ''}`}>
                       {now_ ? '지금 복습 가능' : dueLabel(r.dueAt!)}
                     </span>
-                    <h3>{findLesson(r.lessonId)?.lesson.title ?? r.lessonId}</h3>
+                    <h3>{findLesson(r.lessonId)?.lesson.title ?? r.title ?? r.lessonId}</h3>
                     <small>
                       오답 {r.wrongCount}회 · 복습 단계 {r.stage} / 5
                     </small>
